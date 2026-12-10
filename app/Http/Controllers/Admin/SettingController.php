@@ -7,10 +7,12 @@ use App\Enums\SiteLogo;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArticleWorkflowSettingRequest;
 use App\Http\Requests\Admin\SettingsUpdateRequest;
+use App\Http\Requests\Admin\SiteThemeSettingRequest;
 use App\Models\Setting;
 use App\Support\AuditLog;
 use App\Support\Settings;
 use App\Support\SiteContext;
+use App\Support\ThemeResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -18,14 +20,14 @@ use Inertia\Response;
 
 class SettingController extends Controller
 {
-    public function index(Settings $settings, SiteContext $site): Response
+    public function index(Settings $settings, SiteContext $site, ThemeResolver $themes): Response
     {
         Gate::authorize('viewAny', Setting::class);
 
         return Inertia::render('admin/settings/Index', [
             'settings' => Setting::query()
-                // Logo diatur lewat unggahan dan alur artikel lewat pilihan sendiri, bukan kolom teks.
-                ->whereNotIn('key', [...SiteLogo::settingKeys(), ArticleWorkflowMode::SETTING_KEY])
+                // Logo, alur artikel, dan tema diatur lewat bagiannya sendiri, bukan kolom teks.
+                ->whereNotIn('key', [...SiteLogo::settingKeys(), ArticleWorkflowMode::SETTING_KEY, ThemeResolver::SETTING_KEY])
                 ->orderBy('key')
                 ->get()
                 ->map(fn (Setting $setting) => [
@@ -44,7 +46,26 @@ class SettingController extends Controller
                 'mode' => ArticleWorkflowMode::current()->value,
                 'options' => ArticleWorkflowMode::options(),
             ],
+            'theme' => [
+                'active' => $themes->resolve(),
+                'options' => $themes->options(),
+            ],
         ]);
+    }
+
+    public function updateTheme(SiteThemeSettingRequest $request, Settings $settings): RedirectResponse
+    {
+        $theme = (string) $request->validated('theme');
+        $settings->put(ThemeResolver::SETTING_KEY, $theme);
+
+        AuditLog::record('settings.site_theme_changed', [
+            'user_id' => $request->user()?->id,
+            'theme' => $theme,
+        ]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Tema situs diubah ke {$theme}."]);
+
+        return to_route('admin.settings.index');
     }
 
     public function updateWorkflow(ArticleWorkflowSettingRequest $request, Settings $settings): RedirectResponse

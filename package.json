@@ -14,10 +14,14 @@
         "check": "vp check",
         "check:fix": "vp check --fix",
         "types:check": "vue-tsc --noEmit",
+        "idds:subset": "node scripts/idds-subset.mjs",
+        "idds:check": "node scripts/idds-subset.mjs --check",
+        "theme:contrast": "node scripts/theme-contrast.mjs",
         "test:widget": "npm run test --workspace=@moso/a11y-widget",
         "build:widget": "npm run build --workspace=@moso/a11y-widget"
     },
     "dependencies": {
+        "@idds/vue": "1.6.70",
         "@inertiajs/vite": "^3.0.0",
         "@inertiajs/vue3": "^3.0.0",
         "@laravel/passkeys": "^0.2.0",

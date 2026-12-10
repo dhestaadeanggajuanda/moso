@@ -104,6 +104,7 @@ export default defineConfig({
             '.impeccable/**',
             'composer.json',
             'resources/js/components/ui/*',
+            'resources/js/Themes/TemaSingkawang/idds.css',
             'resources/views/mail/*',
         ],
         sortTailwindcss: {

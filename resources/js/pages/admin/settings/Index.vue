@@ -31,12 +31,22 @@ type WorkflowOption = {
     description: string;
 };
 
+type ThemeOption = {
+    value: string;
+    label: string;
+    description: string;
+};
+
 defineProps<{
     settings: SettingRow[];
     logos: LogoSlot[];
     workflow: {
         mode: WorkflowOption['value'];
         options: WorkflowOption[];
+    };
+    theme: {
+        active: string;
+        options: ThemeOption[];
     };
 }>();
 
@@ -105,6 +115,61 @@ function inputId(key: string): string {
                 <div>
                     <Button type="submit" :disabled="processing"
                         >Simpan alur</Button
+                    >
+                </div>
+            </Form>
+        </section>
+
+        <section
+            v-if="theme.options.length > 1"
+            aria-labelledby="pengaturan-tema"
+            class="grid gap-4"
+        >
+            <div>
+                <h2 id="pengaturan-tema" class="text-base font-semibold">
+                    Tema situs
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    Tampilan situs publik: beranda, berita, layanan, PPID, dan
+                    E-SAKIP. Halaman yang memilih tema sendiri di form halaman
+                    tidak ikut berubah.
+                </p>
+            </div>
+            <Form
+                v-bind="SettingController.updateTheme.form()"
+                class="grid gap-3"
+                v-slot="{ errors, processing }"
+            >
+                <fieldset class="grid gap-2">
+                    <legend class="sr-only">Pilih tema situs</legend>
+                    <label
+                        v-for="option in theme.options"
+                        :key="option.value"
+                        class="flex cursor-pointer gap-3 rounded-md border p-3 has-[:checked]:border-primary has-[:checked]:bg-muted/50"
+                    >
+                        <input
+                            type="radio"
+                            name="theme"
+                            :value="option.value"
+                            :checked="option.value === theme.active"
+                            class="mt-1 size-4 accent-primary"
+                        />
+                        <span class="grid gap-0.5">
+                            <span class="text-sm font-medium">{{
+                                option.label
+                            }}</span>
+                            <span
+                                v-if="option.description"
+                                class="text-sm text-muted-foreground"
+                                >{{ option.description }}</span
+                            >
+                        </span>
+                    </label>
+                </fieldset>
+                <InputError :message="errors.theme" />
+                <div>
+                    <Button type="submit" :disabled="processing"
+                        >Simpan tema</Button
                     >
                 </div>
             </Form>

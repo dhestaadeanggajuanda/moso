@@ -1,0 +1,427 @@
+/*
+ * TemaSingkawang: tema publik berbasis INA Digital Design System (IDDS)
+ * dengan nuansa Kota Singkawang.
+ *
+ * PALET SEMENTARA. Warna di bawah adalah draf dari identitas kota (pesisir,
+ * perbukitan, lampion) dan BELUM dicocokkan dengan warna lambang resmi serta
+ * persetujuan Diskominfo. Mengganti warna hanya mengubah berkas ini. Setiap
+ * pasangan teks dan latar sudah diuji kontrasnya (lihat DESIGN-SINGKAWANG.md);
+ * hitung ulang bila nilainya diubah.
+ *
+ * idds.css adalah SUBSET IDDS hasil `npm run idds:subset` (token plus komponen
+ * yang dipakai), bukan index.css utuh yang 300 KB dan memuat reset global.
+ *
+ * Urutan layer penting. `idds` harus di antara `base` dan `components`:
+ *  - setelah `base`, supaya reset `button` preflight Tailwind tidak menimpa
+ *    gaya komponen IDDS;
+ *  - sebelum `utilities`, supaya class Tailwind di template tetap menang.
+ * CSS IDDS tanpa layer akan mengalahkan semuanya, jadi wajib di-layer.
+ */
+@layer theme, base, idds, components, utilities;
+
+@import 'tailwindcss' source(none);
+@import './idds.css' layer(idds);
+
+/* Hanya file tema ini dan renderer publik yang dipindai, bukan panel admin. */
+@source './';
+@source '../../Core';
+@source '../../pages/site';
+
+/*
+ * `static`: semua variabel selalu diterbitkan, karena token IDDS di bawah
+ * merujuk palet lewat var() dan Tailwind tidak melihat rujukan itu.
+ */
+@theme static {
+    /* Plus Jakarta Sans di-self-host lewat opsi fonts di vite.config.ts (@fonts). */
+    --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+    /* Laut: biru pesisir sedikit kehijauan. Header, tautan, tombol utama. */
+    --color-laut-50: oklch(0.975 0.014 215);
+    --color-laut-100: oklch(0.948 0.03 218);
+    --color-laut-200: oklch(0.9 0.055 220);
+    --color-laut-300: oklch(0.83 0.085 222);
+    --color-laut-400: oklch(0.73 0.105 224);
+    --color-laut-500: oklch(0.62 0.115 225);
+    --color-laut-600: oklch(0.53 0.101 225);
+    --color-laut-700: oklch(0.45 0.086 225);
+    --color-laut-800: oklch(0.385 0.077 227);
+    --color-laut-900: oklch(0.32 0.066 229);
+    --color-laut-950: oklch(0.25 0.055 232);
+
+    /* Bukit: hijau perbukitan. Lencana, aksen data, status berhasil. */
+    --color-bukit-50: oklch(0.97 0.02 155);
+    --color-bukit-100: oklch(0.94 0.04 155);
+    --color-bukit-200: oklch(0.89 0.07 155);
+    --color-bukit-300: oklch(0.82 0.1 155);
+    --color-bukit-400: oklch(0.72 0.125 155);
+    --color-bukit-500: oklch(0.62 0.13 155);
+    --color-bukit-600: oklch(0.52 0.12 155);
+    --color-bukit-700: oklch(0.44 0.105 155);
+    --color-bukit-800: oklch(0.37 0.085 155);
+    --color-bukit-900: oklch(0.3 0.065 155);
+
+    /* Lampion: merah Cap Go Meh. Aksen terbatas (maksimal sekitar 10% permukaan). */
+    --color-lampion-50: oklch(0.97 0.014 27);
+    --color-lampion-100: oklch(0.93 0.034 27);
+    --color-lampion-500: oklch(0.63 0.21 27);
+    --color-lampion-600: oklch(0.55 0.2 27);
+    --color-lampion-700: oklch(0.47 0.17 27);
+
+    /* Emas: aksen hangat, garis hias, fokus keyboard. */
+    --color-emas-200: oklch(0.94 0.08 92);
+    --color-emas-300: oklch(0.9 0.128 90);
+    --color-emas-400: oklch(0.84 0.15 85);
+    --color-emas-700: oklch(0.5 0.11 70);
+
+    /*
+     * Peran semantik. Template memakai nama peran ini (bukan nama palet),
+     * sehingga struktur class sama dengan TemaModern.
+     */
+    --color-brand-50: var(--color-laut-50);
+    --color-brand-100: var(--color-laut-100);
+    --color-brand-200: var(--color-laut-200);
+    --color-brand-300: var(--color-laut-300);
+    --color-brand-400: var(--color-laut-400);
+    --color-brand-500: var(--color-laut-500);
+    --color-brand-600: var(--color-laut-600);
+    --color-brand-700: var(--color-laut-700);
+    --color-brand-800: var(--color-laut-800);
+    --color-brand-900: var(--color-laut-900);
+    --color-brand-950: var(--color-laut-950);
+
+    --color-gold-200: var(--color-emas-200);
+    --color-gold-300: var(--color-emas-300);
+    --color-gold-400: var(--color-emas-400);
+    --color-gold-700: var(--color-emas-700);
+
+    /* Teks dan bidang. canvas = latar halaman, mist = pasir untuk bidang selang-seling. */
+    --color-ink: oklch(0.23 0.03 235);
+    --color-ink-muted: oklch(0.44 0.03 232);
+    --color-canvas: oklch(0.992 0.006 85);
+    --color-mist: oklch(0.966 0.016 85);
+    --color-line: oklch(0.905 0.016 88);
+
+    /* Badge sumber berita. */
+    --color-local: var(--color-laut-700);
+    --color-local-soft: var(--color-laut-50);
+    --color-mc: var(--color-bukit-700);
+    --color-mc-soft: var(--color-bukit-50);
+
+    /* Status berhasil. Bahaya/galat memakai token negative IDDS, bukan lampion. */
+    --color-ok: var(--color-bukit-700);
+    --color-ok-soft: var(--color-bukit-50);
+
+    --radius-card: 1rem;
+    --radius-control: 0.75rem;
+
+    --shadow-card:
+        0 1px 2px oklch(0.25 0.055 232 / 0.06),
+        0 6px 20px -8px oklch(0.25 0.055 232 / 0.14);
+    --shadow-raised:
+        0 2px 4px oklch(0.25 0.055 232 / 0.08),
+        0 18px 40px -14px oklch(0.25 0.055 232 / 0.28);
+
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+    html {
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+        scrollbar-color: var(--color-brand-300) var(--color-mist);
+        scroll-padding-top: 1rem;
+        /* Warna aksen widget aksesibilitas (packages/a11y-widget) mengikuti tema. */
+        --a11y-accent: var(--color-brand-900);
+        --a11y-accent-text: var(--color-canvas);
+    }
+
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+        background-color: var(--color-gold-300);
+        color: var(--color-brand-950);
+    }
+
+    input,
+    textarea {
+        caret-color: var(--color-brand-600);
+    }
+
+    a {
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 0.08em;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    time,
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /*
+     * Fokus keyboard selalu terlihat (WCAG 2.4.7): cincin dua warna, laut gelap
+     * di dalam dan emas di luar, sehingga kontras di bidang terang maupun gelap.
+     */
+    :focus-visible {
+        outline: 3px solid var(--color-gold-400);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--color-brand-950);
+    }
+}
+
+/*
+ * Di layer `components` (setelah `idds`) supaya menang atas aturan IDDS
+ * tanpa memakai !important.
+ */
+@layer components {
+    /* Palet IDDS diganti palet Singkawang; brand instansi pusat tidak dipakai. */
+    :root {
+        --ina-primary-25: var(--color-laut-50);
+        --ina-primary-50: var(--color-laut-50);
+        --ina-primary-100: var(--color-laut-100);
+        --ina-primary-200: var(--color-laut-200);
+        --ina-primary-300: var(--color-laut-300);
+        --ina-primary-400: var(--color-laut-400);
+        --ina-primary-500: var(--color-laut-500);
+        --ina-primary-600: var(--color-laut-600);
+        --ina-primary-700: var(--color-laut-700);
+        --ina-primary-800: var(--color-laut-800);
+        --ina-primary-900: var(--color-laut-900);
+        --ina-primary-primary: var(--color-laut-700);
+        --ina-secondary-25: var(--color-bukit-50);
+        --ina-secondary-50: var(--color-bukit-50);
+        --ina-secondary-100: var(--color-bukit-100);
+        --ina-secondary-200: var(--color-bukit-200);
+        --ina-secondary-300: var(--color-bukit-300);
+        --ina-secondary-400: var(--color-bukit-400);
+        --ina-secondary-500: var(--color-bukit-500);
+        --ina-secondary-600: var(--color-bukit-600);
+        --ina-secondary-700: var(--color-bukit-700);
+        --ina-secondary-800: var(--color-bukit-800);
+        --ina-secondary-900: var(--color-bukit-900);
+    }
+
+    [data-theme='light'] {
+        --ina-background-primary: var(--color-canvas);
+        --ina-background-secondary: var(--color-mist);
+        --ina-content-primary: var(--color-ink);
+        --ina-content-secondary: var(--color-ink-muted);
+        --ina-content-guide: var(--color-laut-700);
+        --ina-stroke-primary: var(--color-line);
+    }
+
+    /* Isi HTML dari editor (artikel, blok Teks) yang sudah disanitasi server. */
+    .prose-moso {
+        max-width: 70ch;
+        font-size: 1.0625rem;
+        line-height: 1.75;
+        color: var(--color-ink);
+
+        & > * + * {
+            margin-top: 1.1em;
+        }
+
+        & h2 {
+            margin-top: 2em;
+            font-size: 1.5rem;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--color-brand-950);
+        }
+
+        & h3 {
+            margin-top: 1.75em;
+            font-size: 1.25rem;
+            line-height: 1.35;
+            font-weight: 700;
+            color: var(--color-brand-950);
+        }
+
+        & h2 + *,
+        & h3 + * {
+            margin-top: 0.6em;
+        }
+
+        & a {
+            color: var(--color-brand-700);
+            font-weight: 600;
+            text-decoration-line: underline;
+
+            &:hover {
+                color: var(--color-brand-900);
+            }
+        }
+
+        & ul,
+        & ol {
+            padding-left: 1.4em;
+        }
+
+        & ul {
+            list-style: disc;
+        }
+
+        & ol {
+            list-style: decimal;
+        }
+
+        & li + li {
+            margin-top: 0.4em;
+        }
+
+        & li::marker {
+            color: var(--color-brand-600);
+        }
+
+        & blockquote {
+            border-left: 3px solid var(--color-gold-400);
+            padding-left: 1.25em;
+            color: var(--color-ink-muted);
+            font-style: italic;
+        }
+
+        & img {
+            border-radius: var(--radius-card);
+            height: auto;
+        }
+
+        & table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            display: block;
+            overflow-x: auto;
+        }
+
+        & th,
+        & td {
+            border-bottom: 1px solid var(--color-line);
+            padding: 0.6em 0.75em;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        & th {
+            background-color: var(--color-mist);
+            font-weight: 700;
+        }
+
+        & hr {
+            border: 0;
+            border-top: 1px solid var(--color-line);
+            margin-block: 2em;
+        }
+
+        & strong {
+            font-weight: 700;
+        }
+    }
+
+    /*
+     * Gerak. Hanya transform dan opacity. Konten selalu terlihat tanpa
+     * JavaScript: keadaan awal (`pending`) baru dipasang setelah hidrasi
+     * oleh direktif v-reveal, dan tidak pernah dipasang saat gerak dimatikan.
+     */
+    @keyframes sk-rise {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes sk-sway {
+        0%,
+        100% {
+            transform: rotate(-2.5deg);
+        }
+        50% {
+            transform: rotate(2.5deg);
+        }
+    }
+
+    /* Hanya naik, tanpa memudar: judul hero biasanya elemen LCP, dan fade-in menunda LCP. */
+    @keyframes sk-lift {
+        from {
+            transform: translateY(10px);
+        }
+        to {
+            transform: none;
+        }
+    }
+
+    .sk-rise {
+        animation: sk-rise 0.7s var(--ease-out-expo) both;
+        animation-delay: var(--sk-delay, 0ms);
+    }
+
+    .sk-lift {
+        animation: sk-lift 0.5s var(--ease-out-expo) both;
+    }
+
+    .sk-sway {
+        transform-origin: top center;
+        animation: sk-sway 6s ease-in-out infinite;
+    }
+
+    [data-reveal='pending'] {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    [data-reveal='shown'] {
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity 0.55s var(--ease-out-expo),
+            transform 0.55s var(--ease-out-expo);
+        transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        .sk-sway,
+        .sk-rise,
+        .sk-lift {
+            animation: none;
+        }
+
+        [data-reveal] {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
+
+    html[data-a11y-motion='off'] .sk-sway,
+    html[data-a11y-motion='off'] .sk-rise,
+    html[data-a11y-motion='off'] .sk-lift {
+        animation: none;
+    }
+
+    html[data-a11y-motion='off'] [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

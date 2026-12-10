@@ -28,6 +28,21 @@ return [
     */
     'fonts' => [
         'TemaModern' => ['jakarta'],
+        'TemaSingkawang' => ['jakarta'],
+    ],
+
+    /*
+    | Nama dan deskripsi tema untuk pilihan di Pengaturan situs.
+    */
+    'labels' => [
+        'TemaModern' => [
+            'label' => 'Modern',
+            'description' => 'Biru pemerintah, resmi dan bersih. Tema bawaan.',
+        ],
+        'TemaSingkawang' => [
+            'label' => 'Singkawang',
+            'description' => 'Berbasis INA Digital Design System dengan nuansa Kota Singkawang: pesisir, perbukitan, dan lampion.',
+        ],
     ],
 
 ];
