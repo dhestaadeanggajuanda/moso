@@ -2,11 +2,13 @@ import type { LucideIcon } from '@lucide/vue';
 import {
     CalendarDays,
     ClipboardList,
+    Database,
     GalleryHorizontalEnd,
     Image,
     Images,
     LayoutGrid,
     Newspaper,
+    Scale,
     Type,
 } from '@lucide/vue';
 import type { AnyPageBlock, BlockType } from '@/types/blocks';
@@ -24,6 +26,8 @@ export const blockIcons: Record<BlockType, LucideIcon> = {
     AksesCepat: LayoutGrid,
     HeroSlider: Images,
     NewsCarousel: GalleryHorizontalEnd,
+    SatuDataDatasets: Database,
+    JdihProdukHukum: Scale,
 };
 
 const modeLabels = {
@@ -71,6 +75,17 @@ export function blockSummary(block: AnyPageBlock): string {
         }
         case 'AgendaKegiatan':
             return `${block.props.limit} agenda terdekat`;
+        case 'SatuDataDatasets':
+            return [
+                `${block.props.limit} dataset`,
+                block.props.organization ?? 'semua organisasi',
+            ].join(' · ');
+        case 'JdihProdukHukum':
+            return [
+                `${block.props.limit} produk hukum`,
+                block.props.jenis ?? 'semua jenis',
+                block.props.status ?? 'semua status',
+            ].join(' · ');
         case 'LayananList':
             return block.props.show_search
                 ? `${block.props.limit} layanan · dengan kolom cari`

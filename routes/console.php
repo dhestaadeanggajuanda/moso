@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 // Jaga cache berita Media Center tetap segar agar pengunjung tidak menunggu API luar.
 Schedule::command('mediacenter:warm')->everyTenMinutes()->withoutOverlapping();
+
+// Cache dataset Satu Data dan produk hukum JDIH ikut dijaga segar, dengan pola yang sama.
+Schedule::command('satudata:warm')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('jdih:warm')->everyFifteenMinutes()->withoutOverlapping();

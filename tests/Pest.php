@@ -179,3 +179,73 @@ function wpPost(int $id, string $title, string $dateGmt, array $overrides = []):
         ]]],
     ], $overrides);
 }
+
+/**
+ * Host CKAN dan portal Satu Data palsu; permintaan tak terduga ke luar digagalkan.
+ */
+function fakeSatuDataHost(): void
+{
+    config(['satudata.ckan_url' => 'https://ckan.test', 'satudata.portal_url' => 'https://portal.test']);
+    Http::preventStrayRequests();
+    Sleep::fake();
+}
+
+/**
+ * Satu dataset seperti yang dikirim CKAN package_search.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function ckanDataset(string $name, string $title, string $modified, array $overrides = []): array
+{
+    return array_replace_recursive([
+        'id' => "id-{$name}",
+        'name' => $name,
+        'title' => $title,
+        'notes' => 'Jumlah **penduduk** per [kecamatan](https://evil.test/x).',
+        'metadata_modified' => $modified,
+        'organization' => ['name' => 'dinas-kesehatan', 'title' => 'Dinas Kesehatan'],
+        'resources' => [['format' => 'xlsx'], ['format' => 'CSV'], ['format' => 'csv']],
+    ], $overrides);
+}
+
+/**
+ * Respons CKAN yang berhasil.
+ *
+ * @param  array<mixed>  $result
+ * @return array<string, mixed>
+ */
+function ckanResponse(array $result): array
+{
+    return ['help' => 'https://ckan.test/api/3/action/help_show', 'success' => true, 'result' => $result];
+}
+
+/**
+ * Host API dan situs JDIH palsu; permintaan tak terduga ke luar digagalkan.
+ */
+function fakeJdihHost(): void
+{
+    config(['jdih.api_url' => 'https://jdih.test/api/v1', 'jdih.site_url' => 'https://jdih.test']);
+    Http::preventStrayRequests();
+    Sleep::fake();
+}
+
+/**
+ * Satu dokumen seperti yang dikirim JDIH /dokumen.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function jdihDocument(int|string $id, string $judul, array $overrides = []): array
+{
+    return array_replace([
+        'id' => $id,
+        'tipe' => 'peraturan',
+        'jenis' => 'Peraturan Walikota',
+        'nomor' => '8',
+        'tahun' => 2026,
+        'judul' => $judul,
+        'status' => 'berlaku',
+        'tanggal_penetapan' => '2026-10-29',
+    ], $overrides);
+}

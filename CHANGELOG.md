@@ -4,6 +4,26 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-10
+
+Dua blok Page Builder baru yang menampilkan data dari luar: dataset terbaru dari Satu Data dan produk hukum terbaru dari JDIH DPRD. Pola dan pengamanannya sama dengan berita Media Center: data diambil dari server, tidak pernah dari browser, dan kegagalan sumber tidak pernah memutus halaman.
+
+### Ditambahkan
+
+- Blok **Dataset Satu Data** (`SatuDataDatasets`): dataset terbaru dari CKAN Satu Data Kota Singkawang (urut waktu diperbarui), bisa dibatasi ke satu organisasi (dinas). Kartu menampilkan judul, ringkasan, label format (CSV, XLSX, ...), tanggal diperbarui, dan nama organisasi, dengan tautan ke halaman dataset di portal Satu Data dan ke daftar lengkapnya.
+- Blok **Produk Hukum JDIH** (`JdihProdukHukum`): peraturan terbaru dari JDIH DPRD Kota Singkawang, bisa disaring per jenis peraturan dan status (Berlaku atau Dicabut). Daftar menampilkan jenis, nomor, dan tahun, judul, lencana status, dan tanggal penetapan, dengan tautan ke dokumen dan ke daftar lengkap di situs JDIH.
+- Editor Page Builder: inspector untuk kedua blok dengan dropdown organisasi dan jenis peraturan yang diambil dari sumbernya (cache sehari). Bila sumber tidak terjangkau, dropdown berubah menjadi isian teks dan editor tetap terbuka; nilai yang sudah tersimpan tidak hilang bila tidak ada lagi di daftar.
+- Layanan `App\Services\SatuData\SatuDataApiService` dan `App\Services\Jdih\JdihApiService`, dengan `config/satudata.php` dan `config/jdih.php`. Variabel `.env`: `SATUDATA_CKAN_URL`, `SATUDATA_PORTAL_URL`, `JDIH_API_URL`, `JDIH_SITE_URL` (serta `*_TIMEOUT`, `*_CONNECT_TIMEOUT`, dan `*_CACHE_FRESH`/`*_CACHE_STALE` bila perlu). Tautan dirakit server dari slug dan ID yang sudah divalidasi, bukan diambil dari respons sumber.
+- Perintah `satudata:warm` dan `jdih:warm` (dijadwalkan tiap 15 menit) menjaga cache tetap segar untuk kombinasi yang dipakai halaman terbit. Cache lama hanya diganti bila pengambilan berhasil.
+- Komponen tema `SatuDataDatasets` dan `JdihProdukHukum` di TemaModern. Tautan keluar membuka tab baru dan diberi keterangan untuk pembaca layar.
+- `App\Services\Content\PlainText`: pengubah HTML dan markdown dari sumber luar menjadi teks polos, dipakai kedua layanan baru.
+
+### Keamanan
+
+- Permintaan keluar hanya ke host dari config, tanpa mengikuti redirect, dengan timeout pendek. Slug organisasi, kode jenis, dan status dari props blok divalidasi dengan pola ketat dan tidak pernah berupa URL; nilai yang tidak lolos tidak pernah mengirim permintaan.
+- Judul dan deskripsi dari sumber luar selalu teks polos (tanpa HTML dan penanda markdown), sehingga aman dirender tanpa `v-html`.
+- Kegagalan sumber (timeout, 5xx, `success: false`, bentuk respons salah) dicatat di log, tidak di-cache, dan menghasilkan blok kosong dengan tautan ke sumber.
+
 ## [3.8.0] - 2026-10-22
 
 Penerbitan semudah WordPress (alur Sederhana, peran Penulis, tanggal terbit lampau, halaman teks), kelola pengguna, tampilan awal website, opsi MySQL dan Redis di host, dan asisten penulis berita. Asisten: draf berita atau liputan kegiatan disusun oleh layanan pusat moso-agentic dari judul, foto, dan deskripsi pendek. Fitur ini mati sampai `AGENTIC_ENABLED=true`.
