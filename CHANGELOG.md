@@ -4,6 +4,26 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-10
+
+Tema publik kedua, **TemaSingkawang**, berbasis INA Digital Design System (IDDS) dengan nuansa Kota Singkawang, dan pilihan tema di Pengaturan situs. TemaModern, panel admin, dan semua blok Page Builder tidak berubah.
+
+### Ditambahkan
+
+- Tema **TemaSingkawang** (`resources/js/Themes/TemaSingkawang`): kerangka halaman, 10 komponen blok (semua tipe blok termasuk Satu Data dan JDIH), dan semua halaman (berita, artikel, layanan, detail layanan, PPID, E-SAKIP). Palet biru pesisir, hijau perbukitan, dan aksen lampion; ornamen lampion berayun, ombak, dan pola kisi; judul hero naik tanpa memudar, kartu muncul bertahap saat digulir. Semua gerak mati saat `prefers-reduced-motion` dan "Hentikan animasi" di widget aksesibilitas. **Palet masih sementara**, belum disetujui Diskominfo (`docs/DESIGN-SINGKAWANG.md`).
+- Pilihan **Tema situs** di Pengaturan situs (Super Admin), tampil bila lebih dari satu tema dikompilasi. Menggantikan pengisian kunci `theme.active` sebagai teks bebas, yang kini ditolak karena salah ketik jatuh diam-diam ke tema bawaan. Perubahan dicatat di audit log (`settings.site_theme_changed`). Nama dan deskripsi tema di `config/themes.php` → `labels`.
+- Ketergantungan `@idds/vue` 1.6.70 (MIT), versi dikunci. Hanya komponen `Badge` yang dipakai; komponen lain tidak dipakai karena tidak cocok untuk portal konten (alasan di dokumen desain).
+- `npm run idds:subset` menghasilkan subset CSS IDDS (sekitar 15 KB dari 300 KB), `npm run idds:check` memastikannya sinkron, dan `npm run theme:contrast` menguji kontras semua pasangan warna langsung dari `theme.css`. Keduanya dijalankan oleh `composer ci:check`.
+- `docs/DESIGN-SINGKAWANG.md` (desain, palet, kontras, bukti pengujian, cara mengganti palet) dan `docs/SPIKE-IDDS.md` (hasil uji kelayakan IDDS).
+
+### Diubah
+
+- `VITE_THEMES` kini punya contoh `TemaModern,TemaSingkawang` di `.env.example`. Bawaan tetap hanya `TemaModern`: TemaSingkawang tidak ikut terkompilasi sampai diaktifkan.
+
+### Aksesibilitas
+
+- TemaSingkawang lolos axe-core 4.14 (WCAG 2.0 sampai 2.2 AA) tanpa pelanggaran pada 7 jenis halaman di 1280 px dan 390 px, dan kontras setiap teks diukur langsung di peramban. Dua pola yang berasal dari TemaModern diperbaiki di tema baru: dua formulir pencarian di beranda kini punya nama berbeda, dan daftar ringkasan layanan memakai struktur `<dl>` yang valid. TemaModern belum diperbaiki.
+
 ## [3.9.0] - 2026-12-10
 
 Dua blok Page Builder baru yang menampilkan data dari luar: dataset terbaru dari Satu Data dan produk hukum terbaru dari JDIH DPRD. Pola dan pengamanannya sama dengan berita Media Center: data diambil dari server, tidak pernah dari browser, dan kegagalan sumber tidak pernah memutus halaman.

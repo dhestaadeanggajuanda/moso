@@ -305,6 +305,8 @@ Jadi pembaruan keamanan tidak mengubah susunan halaman yang dibuat admin. Yang b
     - **Image terpisah per tema.** Bila hanya satu dinas yang memakai tema baru, beri nama image berbeda di `.env` dinas itu, mis. `MOSO_APP_IMAGE=moso-app:tema-baru`, `MOSO_SSR_IMAGE=moso-ssr:tema-baru`, dan `VITE_THEMES=TemaBaru`. Lalu `instance.sh <slug> build` dan `up -d` untuk dinas itu saja. Dinas lain tidak terpengaruh.
 3. Halaman yang sudah ada tetap memakai susunan blok yang sama; hanya bentuk visualnya yang mengikuti tema baru. Tema wajib menyediakan komponen untuk setiap jenis blok yang dipakai, agar tidak ada blok yang kosong.
 
+    Contoh **TemaSingkawang** (bawaan repo): isi `VITE_THEMES=TemaModern,TemaSingkawang`, build ulang image, lalu pilih di **Pengaturan situs → Tema situs**. Pilihan itu berlaku untuk beranda, berita, layanan, PPID, dan E-SAKIP; halaman yang memilih tema sendiri di form halaman tidak ikut berubah. Pilihan hanya menampilkan tema yang ikut dikompilasi ke image.
+
 ## 9. Cadangan dan log
 
 - Database aplikasi:

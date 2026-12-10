@@ -72,6 +72,8 @@
             "Composer\\Config::disableProcessTimeout",
             "npm run check",
             "npm run types:check",
+            "npm run idds:check",
+            "npm run theme:contrast",
             "npm run test:widget",
             "@test"
         ],
