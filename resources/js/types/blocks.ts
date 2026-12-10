@@ -87,6 +87,23 @@ export type RichTextProps = {
     html: string;
 };
 
+export type SatuDataDatasetsProps = {
+    title: string | null;
+    limit: number;
+    columns: 2 | 3;
+    /** Nama organisasi di CKAN; null = semua organisasi. */
+    organization: string | null;
+};
+
+export type JdihProdukHukumProps = {
+    title: string | null;
+    limit: number;
+    /** Kode jenis peraturan di JDIH; null = semua jenis. */
+    jenis: string | null;
+    /** null = semua status. */
+    status: 'berlaku' | 'dicabut' | null;
+};
+
 export type BlockPropsMap = {
     HeroBanner: HeroBannerProps;
     NewsGridHybrid: NewsGridHybridProps;
@@ -96,6 +113,8 @@ export type BlockPropsMap = {
     AksesCepat: AksesCepatProps;
     HeroSlider: HeroSliderProps;
     NewsCarousel: NewsCarouselProps;
+    SatuDataDatasets: SatuDataDatasetsProps;
+    JdihProdukHukum: JdihProdukHukumProps;
 };
 
 export type BlockType = keyof BlockPropsMap;
@@ -149,6 +168,33 @@ export type ServiceSummary = {
     url: string;
 };
 
+/** Dataset Satu Data ternormalisasi (App\Services\SatuData\DatasetItem). Semua teks polos. */
+export type DatasetItem = {
+    id: string;
+    title: string;
+    description: string | null;
+    organization_title: string;
+    /** Huruf besar, maksimal 4 (mis. CSV, XLSX). */
+    formats: string[];
+    resource_count: number;
+    updated_at: string | null;
+    /** Halaman dataset di portal Satu Data. */
+    url: string;
+};
+
+/** Produk hukum JDIH ternormalisasi (App\Services\Jdih\LegalDocumentItem). Semua teks polos. */
+export type LegalDocumentItem = {
+    id: string;
+    title: string;
+    jenis: string | null;
+    nomor: string | null;
+    tahun: number | null;
+    status: 'berlaku' | 'dicabut' | null;
+    /** Tanggal penetapan (Y-m-d), tanpa jam. */
+    enacted_at: string | null;
+    url: string;
+};
+
 /** Data yang disuntikkan BlockHydrator saat render, per tipe blok. */
 export type BlockDataMap = {
     HeroBanner: { image_url: string | null; search_url: string } | null;
@@ -171,6 +217,16 @@ export type BlockDataMap = {
         search_url: string;
     } | null;
     NewsCarousel: BlockDataMap['NewsGridHybrid'];
+    SatuDataDatasets: {
+        items: DatasetItem[];
+        /** Daftar dataset di portal Satu Data (dengan filter organisasi blok bila ada). */
+        index_url: string;
+    } | null;
+    JdihProdukHukum: {
+        items: LegalDocumentItem[];
+        /** Daftar produk hukum di situs JDIH. */
+        index_url: string;
+    } | null;
 };
 
 export type HydratedBlock<T extends BlockType = BlockType> = PageBlock<T> & {

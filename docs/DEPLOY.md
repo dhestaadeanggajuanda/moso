@@ -14,7 +14,7 @@ HTTPS diakhiri reverse proxy yang sudah ada di masing-masing server (Nginx, Trae
 
 - Docker Engine 24+ dengan Docker Compose v2 di setiap server, dan salinan repo (`git clone`) di server aplikasi dan server Keycloak.
 - Domain dan sertifikat TLS untuk portal (mis. `portal.dinas.example.go.id`), Keycloak (`sso.dinas.example.go.id`), dan RustFS (`s3.dinas.example.go.id`).
-- Server aplikasi bisa menjangkau RustFS, Keycloak (lewat URL publik yang sama dengan browser), dan `mediacenter.singkawangkota.go.id` lewat HTTPS.
+- Server aplikasi bisa menjangkau RustFS, Keycloak (lewat URL publik yang sama dengan browser), dan `mediacenter.singkawangkota.go.id` lewat HTTPS. Blok Satu Data dan JDIH juga butuh jangkauan ke `data.singkawangkota.go.id` (CKAN) dan `jdih.dprd.singkawangkota.go.id`; alamatnya diatur lewat `SATUDATA_CKAN_URL`, `SATUDATA_PORTAL_URL`, `JDIH_API_URL`, dan `JDIH_SITE_URL`. Bila host itu tidak terjangkau, halaman tetap terbuka dan blok menampilkan tautan ke sumbernya.
 
 ## 2. Server Keycloak
 
@@ -244,14 +244,14 @@ Dengan susunan ini, cadangan database dijalankan di host (`mysqldump moso_dishub
 
 ## 7. Container yang berjalan
 
-| Service     | Tugas                                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------ |
-| `app`       | Octane + FrankenPHP di port 8000, `--max-requests=500` (worker didaur ulang untuk mencegah kebocoran memori) |
-| `worker`    | `queue:work` untuk antrean Redis                                                                             |
-| `scheduler` | `schedule:work`, termasuk `mediacenter:warm` tiap 10 menit                                                   |
-| `ssr`       | Render halaman publik untuk SEO (`node bootstrap/ssr/app.js`), hanya dipanggil `app`                         |
-| `mysql`     | Database aplikasi (volume `mysql-data`)                                                                      |
-| `redis`     | Sesi, cache, dan antrean (volume `redis-data`, AOF aktif)                                                    |
+| Service     | Tugas                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `app`       | Octane + FrankenPHP di port 8000, `--max-requests=500` (worker didaur ulang untuk mencegah kebocoran memori)   |
+| `worker`    | `queue:work` untuk antrean Redis                                                                               |
+| `scheduler` | `schedule:work`, termasuk `mediacenter:warm` tiap 10 menit serta `satudata:warm` dan `jdih:warm` tiap 15 menit |
+| `ssr`       | Render halaman publik untuk SEO (`node bootstrap/ssr/app.js`), hanya dipanggil `app`                           |
+| `mysql`     | Database aplikasi (volume `mysql-data`)                                                                        |
+| `redis`     | Sesi, cache, dan antrean (volume `redis-data`, AOF aktif)                                                      |
 
 Container `app`, `worker`, dan `scheduler` memakai image yang sama dan berjalan sebagai `www-data`. Saat start, entrypoint membuat cache konfigurasi, route, view, dan event dari `.env`.
 

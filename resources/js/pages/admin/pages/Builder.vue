@@ -20,6 +20,8 @@ defineProps<{
     catalog: BlockCatalogEntry[];
     categories: Option[];
     mediaCenterModes: Option[];
+    satudataOrganizations: Option[];
+    jdihJenisOptions: Option[];
     imageBaseUrl: string;
 }>();
 
@@ -55,6 +57,8 @@ defineOptions({
             :catalog="catalog"
             :categories="categories"
             :media-center-modes="mediaCenterModes"
+            :satudata-organizations="satudataOrganizations"
+            :jdih-jenis-options="jdihJenisOptions"
             :image-base-url="imageBaseUrl"
         />
     </div>

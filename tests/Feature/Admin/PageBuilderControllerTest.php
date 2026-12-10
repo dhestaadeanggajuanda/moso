@@ -5,6 +5,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Services\PageBuilder\Blocks\HeroBannerBlock;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -44,16 +45,81 @@ it('forbids a kontributor from using the page builder', function () {
 });
 
 it('shows the builder with the registered block catalog', function () {
+    fakeSatuDataHost();
+    fakeJdihHost();
+    Http::fake([
+        'ckan.test/*' => Http::response(ckanResponse([['name' => 'dinas-kesehatan', 'title' => 'Dinas Kesehatan']])),
+        'jdih.test/*' => Http::response(['data' => [['kode' => 'peraturan-walikota', 'nama' => 'Peraturan Walikota']]]),
+    ]);
     $page = Page::factory()->create();
 
     $this->actingAs(userWithRole(RoleName::Editor))
         ->get(route('admin.pages.builder', $page))
         ->assertInertia(fn (Assert $inertia) => $inertia
             ->component('admin/pages/Builder')
-            ->has('catalog', 8)
+            ->has('catalog', 10)
             ->where('catalog.1.type', 'NewsGridHybrid')
-            ->where('catalog.1.defaults.fetch_media_center', false));
+            ->where('catalog.1.defaults.fetch_media_center', false)
+            ->where('catalog.8.type', 'SatuDataDatasets')
+            ->where('catalog.9.type', 'JdihProdukHukum')
+            ->where('satudataOrganizations', [['value' => 'dinas-kesehatan', 'label' => 'Dinas Kesehatan']])
+            ->where('jdihJenisOptions', [['value' => 'peraturan-walikota', 'label' => 'Peraturan Walikota']]));
 });
+
+it('still opens the builder with empty dropdowns when Satu Data and JDIH are down', function () {
+    fakeSatuDataHost();
+    fakeJdihHost();
+    Http::fake(['*' => Http::response([], 503)]);
+    $page = Page::factory()->create();
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->get(route('admin.pages.builder', $page))
+        ->assertOk()
+        ->assertInertia(fn (Assert $inertia) => $inertia
+            ->has('catalog', 10)
+            ->where('satudataOrganizations', [])
+            ->where('jdihJenisOptions', []));
+});
+
+it('stores SatuDataDatasets and JdihProdukHukum blocks and strips unknown props', function () {
+    $page = Page::factory()->create();
+    $satuData = block('SatuDataDatasets', [
+        'title' => 'Data Terbuka', 'limit' => 4, 'columns' => 2, 'organization' => 'dinas-kesehatan', 'api_url' => 'https://evil.test',
+    ]);
+    $jdih = block('JdihProdukHukum', [
+        'title' => null, 'limit' => 3, 'jenis' => 'peraturan-walikota', 'status' => null, 'site_url' => 'https://evil.test',
+    ]);
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [$satuData, $jdih]])
+        ->assertRedirect(route('admin.pages.builder', $page));
+
+    expect($page->fresh()->content_blocks)->toBe([
+        ['id' => $satuData['id'], 'type' => 'SatuDataDatasets', 'props' => [
+            'title' => 'Data Terbuka', 'limit' => 4, 'columns' => 2, 'organization' => 'dinas-kesehatan',
+        ]],
+        ['id' => $jdih['id'], 'type' => 'JdihProdukHukum', 'props' => [
+            'title' => null, 'limit' => 3, 'jenis' => 'peraturan-walikota', 'status' => null,
+        ]],
+    ]);
+});
+
+it('rejects Satu Data organizations and JDIH filters that are not plain slugs', function (string $type, string $prop, string $value) {
+    $page = Page::factory()->create();
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [block($type, [$prop => $value])]])
+        ->assertInvalid(["blocks.0.props.{$prop}"]);
+
+    expect($page->fresh()->content_blocks)->toBe([]);
+})->with([
+    'organisasi path' => ['SatuDataDatasets', 'organization', '../admin'],
+    'organisasi url' => ['SatuDataDatasets', 'organization', 'https://evil.test'],
+    'organisasi huruf besar' => ['SatuDataDatasets', 'organization', 'DINAS'],
+    'jenis url' => ['JdihProdukHukum', 'jenis', 'https://evil.test'],
+    'jenis huruf besar' => ['JdihProdukHukum', 'jenis', 'PERDA'],
+    'status asing' => ['JdihProdukHukum', 'status', 'rahasia'],
+]);
 
 it('stores a NewsGridHybrid block with the media center flags and strips unknown props', function () {
     $page = Page::factory()->create();

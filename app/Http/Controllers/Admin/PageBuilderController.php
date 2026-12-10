@@ -8,8 +8,10 @@ use App\Http\Requests\Admin\SavePageBlocksRequest;
 use App\Http\Requests\Admin\UploadBuilderImageRequest;
 use App\Models\Category;
 use App\Models\Page;
+use App\Services\Jdih\JdihApiService;
 use App\Services\PageBuilder\BlockRegistry;
 use App\Services\PageBuilder\Blocks\HeroBannerBlock;
+use App\Services\SatuData\SatuDataApiService;
 use App\Services\Storage\SecureUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +25,7 @@ use Inertia\Response;
  */
 class PageBuilderController extends Controller
 {
-    public function edit(Page $page, BlockRegistry $registry): Response
+    public function edit(Page $page, BlockRegistry $registry, SatuDataApiService $satuData, JdihApiService $jdih): Response
     {
         Gate::authorize('update', $page);
 
@@ -40,6 +42,15 @@ class PageBuilderController extends Controller
             'categories' => Category::query()->orderBy('name')->get(['name', 'slug'])
                 ->map(fn (Category $category) => ['value' => $category->slug, 'label' => $category->name]),
             'mediaCenterModes' => MediaCenterMode::options(),
+            // Pilihan dropdown blok Satu Data dan JDIH; kosong bila sumbernya tidak terjangkau (editor memakai isian teks).
+            'satudataOrganizations' => array_map(
+                fn (array $organization) => ['value' => $organization['name'], 'label' => $organization['title']],
+                $satuData->organizations(),
+            ),
+            'jdihJenisOptions' => array_map(
+                fn (array $jenis) => ['value' => $jenis['kode'], 'label' => $jenis['nama']],
+                $jdih->jenisOptions(),
+            ),
             // Untuk pratinjau foto blok di editor (path + base URL disk s3).
             'imageBaseUrl' => rtrim(Storage::disk('s3')->url(''), '/'),
         ]);

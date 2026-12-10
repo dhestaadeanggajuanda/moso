@@ -9,9 +9,11 @@ import AgendaKegiatanInspector from '@/Builder/inspectors/AgendaKegiatanInspecto
 import AksesCepatInspector from '@/Builder/inspectors/AksesCepatInspector.vue';
 import HeroBannerInspector from '@/Builder/inspectors/HeroBannerInspector.vue';
 import HeroSliderInspector from '@/Builder/inspectors/HeroSliderInspector.vue';
+import JdihProdukHukumInspector from '@/Builder/inspectors/JdihProdukHukumInspector.vue';
 import LayananListInspector from '@/Builder/inspectors/LayananListInspector.vue';
 import NewsGridHybridInspector from '@/Builder/inspectors/NewsGridHybridInspector.vue';
 import RichTextInspector from '@/Builder/inspectors/RichTextInspector.vue';
+import SatuDataDatasetsInspector from '@/Builder/inspectors/SatuDataDatasetsInspector.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useBuilderStore } from '@/stores/builder';
@@ -29,6 +31,8 @@ const props = defineProps<{
     catalog: BlockCatalogEntry[];
     categories: Option[];
     mediaCenterModes: Option[];
+    satudataOrganizations: Option[];
+    jdihJenisOptions: Option[];
     imageBaseUrl: string;
 }>();
 
@@ -45,6 +49,8 @@ const inspectors: Record<BlockType, Component> = {
     AksesCepat: AksesCepatInspector,
     HeroSlider: HeroSliderInspector,
     NewsCarousel: NewsGridHybridInspector,
+    SatuDataDatasets: SatuDataDatasetsInspector,
+    JdihProdukHukum: JdihProdukHukumInspector,
 };
 
 store.load(props.blocks);
@@ -182,6 +188,8 @@ onUnmounted(() => {
                     :errors="selectedErrors"
                     :categories="categories"
                     :modes="mediaCenterModes"
+                    :satudata-organizations="satudataOrganizations"
+                    :jdih-jenis-options="jdihJenisOptions"
                     :page-id="pageId"
                     :image-base-url="imageBaseUrl"
                 />
