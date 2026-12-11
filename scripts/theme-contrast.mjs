@@ -61,6 +61,11 @@ const COMMON = [
     ['ok', 'ok-soft', 4.5],
     ['ok', 'canvas', 4.5],
     ['gold-700', 'canvas', 4.5],
+    // Angka Kunci: nilai besar di kartu putih, serta ikon blok (hiasan, >= 3:1)
+    ['brand-900', 'canvas', 4.5],
+    ['brand-700', 'brand-50', 3],
+    ['brand-800', 'brand-100', 3],
+    ['brand-600', 'canvas', 3],
     // Fokus keyboard dan komponen UI (>= 3:1)
     ['brand-950', 'canvas', 3],
     ['brand-950', 'mist', 3],

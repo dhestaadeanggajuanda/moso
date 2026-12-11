@@ -136,6 +136,81 @@ export type FaqProps = {
     items: FaqItem[];
 };
 
+export type GaleriFotoItem = {
+    /** Path unggahan atau Pustaka Media; URL-nya di data.images. */
+    image_path: string | null;
+    /** Wajib: dibaca pembaca layar. */
+    image_alt: string | null;
+    caption: string | null;
+};
+
+export type GaleriFotoProps = {
+    title: string | null;
+    columns: 2 | 3 | 4;
+    items: GaleriFotoItem[];
+};
+
+export type ProfilPimpinanProps = {
+    title: string | null;
+    name: string;
+    position: string;
+    /** Path foto; URL-nya di data.photo_url. */
+    photo_path: string | null;
+    /** Kosong = tema memakai "Foto {nama}". */
+    photo_alt: string | null;
+    /** Teks polos; baris kosong memisahkan paragraf. */
+    greeting: string | null;
+    vision: string | null;
+    missions: string[];
+};
+
+export type TautanTerkaitIcon =
+    | 'situs'
+    | 'pengaduan'
+    | 'hukum'
+    | 'data'
+    | 'dokumen'
+    | 'layanan'
+    | 'kontak'
+    | 'berita';
+
+export type TautanTerkaitItem = {
+    label: string;
+    url: string;
+    description: string | null;
+    icon: TautanTerkaitIcon;
+};
+
+export type TautanTerkaitProps = {
+    title: string | null;
+    items: TautanTerkaitItem[];
+};
+
+export type AngkaKunciIcon =
+    | 'pengguna'
+    | 'layanan'
+    | 'dokumen'
+    | 'anggaran'
+    | 'wilayah'
+    | 'waktu'
+    | 'kepuasan'
+    | 'data';
+
+export type AngkaKunciItem = {
+    /** Teks bebas, mis. "12.480" atau "98%". */
+    value: string;
+    label: string;
+    description: string | null;
+    icon: AngkaKunciIcon;
+};
+
+export type AngkaKunciProps = {
+    title: string | null;
+    /** Periode atau sumber data, mis. "Data per Desember 2026". */
+    note: string | null;
+    items: AngkaKunciItem[];
+};
+
 export type BlockPropsMap = {
     HeroBanner: HeroBannerProps;
     NewsGridHybrid: NewsGridHybridProps;
@@ -150,6 +225,10 @@ export type BlockPropsMap = {
     DokumenTerbaru: DokumenTerbaruProps;
     Pengumuman: PengumumanProps;
     Faq: FaqProps;
+    GaleriFoto: GaleriFotoProps;
+    ProfilPimpinan: ProfilPimpinanProps;
+    TautanTerkait: TautanTerkaitProps;
+    AngkaKunci: AngkaKunciProps;
 };
 
 export type BlockType = keyof BlockPropsMap;
@@ -284,6 +363,13 @@ export type BlockDataMap = {
     /** `active` false setelah tanggal kedaluwarsa: tema tidak merender apa pun. */
     Pengumuman: { active: boolean } | null;
     Faq: null;
+    GaleriFoto: {
+        /** URL foto per butir, urutan sama dengan props.items; null = path tidak valid. */
+        images: (string | null)[];
+    } | null;
+    ProfilPimpinan: { photo_url: string | null } | null;
+    TautanTerkait: null;
+    AngkaKunci: null;
 };
 
 export type HydratedBlock<T extends BlockType = BlockType> = PageBlock<T> & {

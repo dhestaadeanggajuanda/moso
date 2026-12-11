@@ -58,7 +58,7 @@ it('shows the builder with the registered block catalog', function () {
         ->get(route('admin.pages.builder', $page))
         ->assertInertia(fn (Assert $inertia) => $inertia
             ->component('admin/pages/Builder')
-            ->has('catalog', 13)
+            ->has('catalog', 17)
             ->where('catalog.1.type', 'NewsGridHybrid')
             ->where('catalog.1.defaults.fetch_media_center', false)
             ->where('catalog.8.type', 'SatuDataDatasets')
@@ -66,6 +66,10 @@ it('shows the builder with the registered block catalog', function () {
             ->where('catalog.10.type', 'DokumenTerbaru')
             ->where('catalog.11.type', 'Pengumuman')
             ->where('catalog.12.type', 'Faq')
+            ->where('catalog.13.type', 'GaleriFoto')
+            ->where('catalog.14.type', 'ProfilPimpinan')
+            ->where('catalog.15.type', 'TautanTerkait')
+            ->where('catalog.16.type', 'AngkaKunci')
             ->where('satudataOrganizations', [['value' => 'dinas-kesehatan', 'label' => 'Dinas Kesehatan']])
             ->where('jdihJenisOptions', [['value' => 'peraturan-walikota', 'label' => 'Peraturan Walikota']]));
 });
@@ -80,7 +84,7 @@ it('still opens the builder with empty dropdowns when Satu Data and JDIH are dow
         ->get(route('admin.pages.builder', $page))
         ->assertOk()
         ->assertInertia(fn (Assert $inertia) => $inertia
-            ->has('catalog', 13)
+            ->has('catalog', 17)
             ->where('satudataOrganizations', [])
             ->where('jdihJenisOptions', []));
 });
@@ -154,6 +158,69 @@ it('rejects invalid props of the document, announcement, and FAQ blocks', functi
     'faq kosong' => ['Faq', ['title' => null, 'items' => []], 'items'],
     'faq jawaban kosong' => ['Faq', ['title' => null, 'items' => [['question' => 'Apa?', 'answer' => '']]], 'items.0.answer'],
     'faq pertanyaan kosong' => ['Faq', ['title' => null, 'items' => [['question' => '', 'answer' => 'Ini.']]], 'items.0.question'],
+]);
+
+it('stores GaleriFoto, ProfilPimpinan, TautanTerkait, and AngkaKunci blocks and strips unknown props', function () {
+    $page = Page::factory()->create();
+    $path = 'media/2026/12/0b9f2c4e-3c1d-4f7a-9a51-2f6c3b8d7e10.webp';
+    $galeri = block('GaleriFoto', ['title' => null, 'columns' => 4, 'items' => [
+        ['image_path' => $path, 'image_alt' => 'Kantor dinas', 'caption' => 'Gedung baru', 'url' => 'https://evil.test'],
+    ]]);
+    $profil = block('ProfilPimpinan', [
+        'title' => 'Pimpinan', 'name' => 'Drs. Contoh', 'position' => 'Kepala Dinas', 'photo_path' => $path,
+        'photo_alt' => null, 'greeting' => "Selamat datang.\n\nTerima kasih.", 'vision' => 'Visi.', 'missions' => ['Misi satu'],
+        'html' => '<script>x</script>',
+    ]);
+    $tautan = block('TautanTerkait', ['title' => null, 'items' => [
+        ['label' => 'SP4N-LAPOR!', 'url' => 'https://www.lapor.go.id', 'description' => null, 'icon' => 'pengaduan', 'logo' => 'x.png'],
+    ]]);
+    $angka = block('AngkaKunci', ['title' => 'Angka', 'note' => 'Data per Desember 2026', 'items' => [
+        ['value' => '98%', 'label' => 'Puas', 'description' => null, 'icon' => 'kepuasan', 'html' => '<b>x</b>'],
+    ]]);
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [$galeri, $profil, $tautan, $angka]])
+        ->assertRedirect(route('admin.pages.builder', $page));
+
+    expect($page->fresh()->content_blocks)->toBe([
+        ['id' => $galeri['id'], 'type' => 'GaleriFoto', 'props' => [
+            'title' => null, 'columns' => 4,
+            'items' => [['image_path' => $path, 'image_alt' => 'Kantor dinas', 'caption' => 'Gedung baru']],
+        ]],
+        ['id' => $profil['id'], 'type' => 'ProfilPimpinan', 'props' => [
+            'title' => 'Pimpinan', 'name' => 'Drs. Contoh', 'position' => 'Kepala Dinas', 'photo_path' => $path,
+            'photo_alt' => null, 'greeting' => "Selamat datang.\n\nTerima kasih.", 'vision' => 'Visi.', 'missions' => ['Misi satu'],
+        ]],
+        ['id' => $tautan['id'], 'type' => 'TautanTerkait', 'props' => [
+            'title' => null,
+            'items' => [['label' => 'SP4N-LAPOR!', 'url' => 'https://www.lapor.go.id', 'description' => null, 'icon' => 'pengaduan']],
+        ]],
+        ['id' => $angka['id'], 'type' => 'AngkaKunci', 'props' => [
+            'title' => 'Angka', 'note' => 'Data per Desember 2026',
+            'items' => [['value' => '98%', 'label' => 'Puas', 'description' => null, 'icon' => 'kepuasan']],
+        ]],
+    ]);
+});
+
+it('rejects invalid props of the gallery, profile, link, and key-number blocks', function (string $type, array $props, string $key) {
+    $page = Page::factory()->create();
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [block($type, $props)]])
+        ->assertInvalid(["blocks.0.props.{$key}"]);
+
+    expect($page->fresh()->content_blocks)->toBe([]);
+})->with([
+    'galeri tanpa teks alternatif' => ['GaleriFoto', ['title' => null, 'columns' => 3, 'items' => [['image_path' => 'media/2026/12/0b9f2c4e-3c1d-4f7a-9a51-2f6c3b8d7e10.webp', 'image_alt' => '', 'caption' => null]]], 'items.0.image_alt'],
+    'galeri path asing' => ['GaleriFoto', ['title' => null, 'columns' => 3, 'items' => [['image_path' => 'https://evil.test/a.webp', 'image_alt' => 'A', 'caption' => null]]], 'items.0.image_path'],
+    'galeri kolom salah' => ['GaleriFoto', ['title' => null, 'columns' => 7, 'items' => [['image_path' => 'media/2026/12/0b9f2c4e-3c1d-4f7a-9a51-2f6c3b8d7e10.webp', 'image_alt' => 'A', 'caption' => null]]], 'columns'],
+    'profil tanpa nama' => ['ProfilPimpinan', ['title' => null, 'name' => '', 'position' => 'Kepala', 'photo_path' => null, 'photo_alt' => null, 'greeting' => null, 'vision' => null, 'missions' => []], 'name'],
+    'profil foto asing' => ['ProfilPimpinan', ['title' => null, 'name' => 'A', 'position' => 'B', 'photo_path' => 'private/x.webp', 'photo_alt' => null, 'greeting' => null, 'vision' => null, 'missions' => []], 'photo_path'],
+    'profil misi kosong' => ['ProfilPimpinan', ['title' => null, 'name' => 'A', 'position' => 'B', 'photo_path' => null, 'photo_alt' => null, 'greeting' => null, 'vision' => null, 'missions' => ['']], 'missions.0'],
+    'tautan javascript' => ['TautanTerkait', ['title' => null, 'items' => [['label' => 'A', 'url' => 'javascript:alert(1)', 'description' => null, 'icon' => 'situs']]], 'items.0.url'],
+    'tautan ikon asing' => ['TautanTerkait', ['title' => null, 'items' => [['label' => 'A', 'url' => '/x', 'description' => null, 'icon' => 'logo']]], 'items.0.icon'],
+    'angka tanpa nilai' => ['AngkaKunci', ['title' => null, 'note' => null, 'items' => [['value' => '', 'label' => 'A', 'description' => null, 'icon' => 'data']]], 'items.0.value'],
+    'angka tanpa label' => ['AngkaKunci', ['title' => null, 'note' => null, 'items' => [['value' => '1', 'label' => '', 'description' => null, 'icon' => 'data']]], 'items.0.label'],
 ]);
 
 it('rejects Satu Data organizations and JDIH filters that are not plain slugs', function (string $type, string $prop, string $value) {

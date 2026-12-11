@@ -4,6 +4,24 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-12
+
+Empat blok Page Builder baru, tanpa integrasi luar: Galeri Foto, Profil Pimpinan, Tautan Terkait, dan Angka Kunci.
+
+### Ditambahkan
+
+- **Galeri Foto** (`GaleriFoto`): 1 sampai 12 foto dari unggahan atau Pustaka Media dalam 2, 3, atau 4 kolom (di desktop; 1 kolom di ponsel). **Teks alternatif wajib** untuk setiap foto dan tidak bisa disimpan kosong; keterangan opsional. Foto dimuat malas, tanpa lightbox. Foto yang path-nya tidak valid dilewati, dan blok tanpa satu pun foto valid tidak dirender.
+- **Profil Pimpinan** (`ProfilPimpinan`): foto (opsional, ada penampung bila kosong), nama, jabatan, sambutan (baris kosong memisahkan paragraf), visi, dan sampai 10 misi. Semua teks polos. Teks alternatif foto kosong menjadi "Foto {nama}".
+- **Tautan Terkait** (`TautanTerkait`): sampai 12 kartu tautan ke situs terkait (mis. SP4N-LAPOR!, JDIH, Satu Data) dengan ikon dari delapan pilihan dan keterangan singkat. Setiap alamat wajib lolos `SafeUrl`; tautan ke situs lain dibuka di tab baru dengan penanda untuk pembaca layar. Sengaja tanpa logo pihak ketiga (hak pakai dan ukuran belum diputuskan).
+- **Angka Kunci** (`AngkaKunci`): sampai 6 angka penting yang **diisi manual** (nilai berupa teks bebas seperti "12.480", "98%", "Rp 1,2 M"), dengan label, keterangan, ikon, dan catatan periode atau sumber data. Tidak ada penghitung otomatis: angka dari data yang belum lengkap bisa menyesatkan, sedangkan angka manual punya penanggung jawab.
+- Empat inspector di Page Builder, komponen `BlockImageField` bersama (unggah, pilih dari pustaka, teks alternatif; teks alternatif terisi dari pustaka bila masih kosong), ikon dan ringkasan di kanvas, serta komponen untuk TemaModern, TemaSingkawang, dan TemaLangit. `ThemeCompletenessTest` menjaga keempatnya ada di setiap tema.
+- Pasangan warna Angka Kunci dan ikon blok ditambahkan ke `npm run theme:contrast`.
+
+### Catatan
+
+- Galeri Foto, Profil Pimpinan, dan Angka Kunci yang baru ditambahkan masih kosong (nama dan jabatan, foto dan teks alternatif, atau nilai dan label): halaman tidak bisa disimpan sebelum diisi, jadi tidak ada nama, foto, atau angka contoh yang terbit tanpa sengaja. Tautan Terkait diawali satu contoh nyata (SP4N-LAPOR!) yang bisa diganti atau dihapus.
+- Beranda bawaan (`DefaultHomePageSeeder`) tidak berubah: blok baru bersifat pilihan.
+
 ## [3.17.0] - 2026-12-12
 
 Tiga blok Page Builder baru, tanpa integrasi luar: Dokumen Terbaru, Pengumuman, dan FAQ.
@@ -437,7 +455,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.17.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.18.0...HEAD
+[3.18.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.17.0...v3.18.0
 [3.17.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.16.0...v3.17.0
 [3.16.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.15.0...v3.16.0
 [3.15.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.14.0...v3.15.0
