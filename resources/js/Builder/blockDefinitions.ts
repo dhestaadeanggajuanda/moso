@@ -2,11 +2,14 @@ import type { LucideIcon } from '@lucide/vue';
 import {
     CalendarDays,
     ClipboardList,
+    CircleQuestionMark,
     Database,
+    FileDown,
     GalleryHorizontalEnd,
     Image,
     Images,
     LayoutGrid,
+    Megaphone,
     Newspaper,
     Scale,
     Type,
@@ -28,7 +31,16 @@ export const blockIcons: Record<BlockType, LucideIcon> = {
     NewsCarousel: GalleryHorizontalEnd,
     SatuDataDatasets: Database,
     JdihProdukHukum: Scale,
+    DokumenTerbaru: FileDown,
+    Pengumuman: Megaphone,
+    Faq: CircleQuestionMark,
 };
+
+const documentSourceLabels = {
+    ppid: 'PPID',
+    sakip: 'E-SAKIP',
+    semua: 'PPID dan E-SAKIP',
+} as const;
 
 const modeLabels = {
     tag: 'tag',
@@ -86,6 +98,25 @@ export function blockSummary(block: AnyPageBlock): string {
                 block.props.jenis ?? 'semua jenis',
                 block.props.status ?? 'semua status',
             ].join(' · ');
+        case 'DokumenTerbaru':
+            return [
+                `${block.props.limit} dokumen`,
+                documentSourceLabels[block.props.source],
+            ].join(' · ');
+        case 'Pengumuman': {
+            const parts = [
+                block.props.level === 'penting' ? 'Penting' : 'Info',
+                block.props.title,
+            ];
+
+            if (block.props.expires_on) {
+                parts.push(`sampai ${block.props.expires_on}`);
+            }
+
+            return parts.join(' · ');
+        }
+        case 'Faq':
+            return `${block.props.items.length} pertanyaan`;
         case 'LayananList':
             return block.props.show_search
                 ? `${block.props.limit} layanan · dengan kolom cari`

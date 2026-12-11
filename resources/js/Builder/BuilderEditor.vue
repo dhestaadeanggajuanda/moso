@@ -7,11 +7,14 @@ import BlockCanvas from '@/Builder/BlockCanvas.vue';
 import BlockPalette from '@/Builder/BlockPalette.vue';
 import AgendaKegiatanInspector from '@/Builder/inspectors/AgendaKegiatanInspector.vue';
 import AksesCepatInspector from '@/Builder/inspectors/AksesCepatInspector.vue';
+import DokumenTerbaruInspector from '@/Builder/inspectors/DokumenTerbaruInspector.vue';
+import FaqInspector from '@/Builder/inspectors/FaqInspector.vue';
 import HeroBannerInspector from '@/Builder/inspectors/HeroBannerInspector.vue';
 import HeroSliderInspector from '@/Builder/inspectors/HeroSliderInspector.vue';
 import JdihProdukHukumInspector from '@/Builder/inspectors/JdihProdukHukumInspector.vue';
 import LayananListInspector from '@/Builder/inspectors/LayananListInspector.vue';
 import NewsGridHybridInspector from '@/Builder/inspectors/NewsGridHybridInspector.vue';
+import PengumumanInspector from '@/Builder/inspectors/PengumumanInspector.vue';
 import RichTextInspector from '@/Builder/inspectors/RichTextInspector.vue';
 import SatuDataDatasetsInspector from '@/Builder/inspectors/SatuDataDatasetsInspector.vue';
 import { Badge } from '@/components/ui/badge';
@@ -51,6 +54,9 @@ const inspectors: Record<BlockType, Component> = {
     NewsCarousel: NewsGridHybridInspector,
     SatuDataDatasets: SatuDataDatasetsInspector,
     JdihProdukHukum: JdihProdukHukumInspector,
+    DokumenTerbaru: DokumenTerbaruInspector,
+    Pengumuman: PengumumanInspector,
+    Faq: FaqInspector,
 };
 
 store.load(props.blocks);

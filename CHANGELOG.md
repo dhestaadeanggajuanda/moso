@@ -4,6 +4,23 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.17.0] - 2026-12-12
+
+Tiga blok Page Builder baru, tanpa integrasi luar: Dokumen Terbaru, Pengumuman, dan FAQ.
+
+### Ditambahkan
+
+- **Dokumen Terbaru** (`DokumenTerbaru`): dokumen terbit terbaru dari Informasi Publik (PPID), E-SAKIP, atau keduanya (pilihan `source`), 1 sampai 10 dokumen, digabung dan diurutkan menurut tanggal terbit. Memakai baris dokumen tema yang sama dengan halaman PPID dan E-SAKIP. Berkas tidak pernah ditautkan langsung: unduhan lewat route aplikasi yang mengalihkan ke URL storage bertanda tangan. Tampil dengan baik saat belum ada dokumen, dan menyertakan tautan "Semua dokumen PPID" dan/atau "Semua dokumen E-SAKIP".
+- **Pengumuman** (`Pengumuman`): kotak pengumuman di sebuah halaman, tingkat **Info** atau **Penting** (ikon dan label teks, bukan hanya warna), isi teks polos maksimal 500 karakter, tautan opsional (wajib lolos `SafeUrl`, teks dan alamat diisi berpasangan), dan **tanggal kedaluwarsa** opsional: blok tidak dirender setelah akhir hari itu (zona waktu aplikasi, dihitung di server).
+- **FAQ** (`Faq`): sampai 20 pertanyaan dan jawaban teks polos (baris kosong memisahkan paragraf). Memakai `<details>` asli sehingga berfungsi tanpa JavaScript dan dapat dioperasikan keyboard. Blok baru berisi satu butir kosong: halaman tidak bisa disimpan sebelum diisi, jadi tidak ada teks contoh yang terbit tanpa sengaja.
+- Tiga inspector di Page Builder (FAQ dengan tombol naikkan, turunkan, dan hapus per pertanyaan), ikon dan ringkasan di kanvas, dan komponen untuk TemaModern, TemaSingkawang, dan TemaLangit. `ThemeCompletenessTest` menjaga ketiganya ada di setiap tema.
+- Pasangan warna kotak pengumuman ditambahkan ke `npm run theme:contrast`.
+
+### Catatan
+
+- Beranda bawaan (`DefaultHomePageSeeder`) tidak berubah: blok baru bersifat pilihan.
+- `npm run theme:contrast -- TemaModern` melaporkan empat token di luar gamut sRGB (`brand-50`, `gold-300`, `local-soft`, `mc`); semua rasio kontras lolos. Palet TemaModern sengaja tidak diubah di rilis ini.
+
 ## [3.16.0] - 2026-12-12
 
 Tema publik ketiga, **TemaLangit**.
@@ -420,7 +437,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.16.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.17.0...HEAD
+[3.17.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.16.0...v3.17.0
 [3.16.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.15.0...v3.16.0
 [3.15.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.13.0...v3.14.0
