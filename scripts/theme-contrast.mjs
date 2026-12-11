@@ -1,28 +1,35 @@
 #!/usr/bin/env node
 /**
- * Menguji kontras warna TemaSingkawang langsung dari theme.css.
+ * Menguji kontras warna sebuah tema langsung dari theme.css.
  *
- * Palet tema masih draf dan akan diganti saat warna resmi disetujui. Setelah
- * mengubah nilai di theme.css, jalankan skrip ini: ia membaca token `--color-*`,
+ * Setelah mengubah nilai di theme.css, jalankan skrip ini: ia membaca token `--color-*`,
  * menghitung rasio kontras WCAG untuk setiap pasangan teks dan latar yang
  * benar-benar dipakai template, lalu gagal (exit 1) bila ada yang di bawah
  * ambang atau warnanya di luar gamut sRGB (peramban akan memetakan ulang,
  * sehingga rasio sebenarnya berbeda dari hitungan).
  *
- * Pemakaian: npm run theme:contrast
+ * Pemakaian: npm run theme:contrast [-- NamaTema]   (bawaan: TemaSingkawang)
  *
- * Menambah pasangan: tambahkan di PAIRS di bawah, [teks, latar, ambang].
+ * Menambah pasangan: tambahkan di COMMON (berlaku untuk semua tema) atau di
+ * THEME_PAIRS (khusus satu tema), [teks, latar, ambang].
  * Teks biasa 4.5, teks besar (>= 24px, atau >= 18.66px tebal) dan komponen UI 3.
  */
 import { readFileSync } from 'node:fs';
 
+const THEME = process.argv[2] ?? 'TemaSingkawang';
+
+if (!/^[A-Z][A-Za-z0-9]*$/.test(THEME)) {
+    console.error(`Nama tema tidak valid: ${THEME}`);
+    process.exit(2);
+}
+
 const CSS = new URL(
-    '../resources/js/Themes/TemaSingkawang/theme.css',
+    `../resources/js/Themes/${THEME}/theme.css`,
     import.meta.url,
 );
 
 /** [teks atau garis, latar, ambang minimum]. Nama = token tanpa awalan `--color-`. */
-const PAIRS = [
+const COMMON = [
     // Teks isi
     ['ink', 'canvas', 4.5],
     ['ink', 'mist', 4.5],
@@ -31,26 +38,13 @@ const PAIRS = [
     // Tautan dan judul di bidang terang
     ['brand-700', 'canvas', 4.5],
     ['brand-700', 'mist', 4.5],
-    ['brand-600', 'canvas', 4.5],
-    ['brand-600', 'mist', 4.5],
     ['brand-800', 'brand-50', 4.5],
     ['brand-950', 'canvas', 4.5],
     ['brand-950', 'mist', 4.5],
     ['brand-950', 'brand-100', 4.5],
-    // Header, hero, dan footer (bidang gelap)
+    // Tombol utama (teks putih) dan tombol kuning
     ['canvas', 'brand-700', 4.5],
     ['canvas', 'brand-800', 4.5],
-    ['canvas', 'brand-900', 4.5],
-    ['canvas', 'brand-950', 4.5],
-    ['brand-50', 'brand-950', 4.5],
-    ['brand-100', 'brand-950', 4.5],
-    ['brand-200', 'brand-950', 4.5],
-    ['brand-300', 'brand-950', 4.5],
-    ['brand-100', 'brand-900', 4.5],
-    ['brand-200', 'brand-900', 4.5],
-    ['gold-200', 'brand-950', 4.5],
-    ['gold-300', 'brand-950', 4.5],
-    // Tombol emas
     ['brand-950', 'gold-400', 4.5],
     ['brand-950', 'gold-300', 4.5],
     // Badge dan penanda
@@ -59,19 +53,62 @@ const PAIRS = [
     ['mc', 'mc-soft', 4.5],
     ['ok', 'ok-soft', 4.5],
     ['ok', 'canvas', 4.5],
-    // Aksen
-    ['lampion-600', 'canvas', 4.5],
-    ['lampion-700', 'canvas', 4.5],
-    ['lampion-700', 'lampion-50', 4.5],
     ['gold-700', 'canvas', 4.5],
     // Fokus keyboard dan komponen UI (>= 3:1)
-    ['gold-400', 'brand-950', 3],
     ['brand-950', 'canvas', 3],
     ['brand-950', 'mist', 3],
     ['brand-700', 'canvas', 3],
 ];
 
+const THEME_PAIRS = {
+    TemaSingkawang: [
+        ['brand-600', 'canvas', 4.5],
+        ['brand-600', 'mist', 4.5],
+        ['brand-700', 'canvas', 4.5],
+        // Header, hero, dan footer (bidang gelap)
+        ['canvas', 'brand-900', 4.5],
+        ['canvas', 'brand-950', 4.5],
+        ['brand-50', 'brand-950', 4.5],
+        ['brand-100', 'brand-950', 4.5],
+        ['brand-200', 'brand-950', 4.5],
+        ['brand-300', 'brand-950', 4.5],
+        ['brand-100', 'brand-900', 4.5],
+        ['brand-200', 'brand-900', 4.5],
+        ['gold-200', 'brand-950', 4.5],
+        ['gold-300', 'brand-950', 4.5],
+        // Aksen
+        ['lampion-600', 'canvas', 4.5],
+        ['lampion-700', 'canvas', 4.5],
+        ['lampion-700', 'lampion-50', 4.5],
+        ['gold-400', 'brand-950', 3],
+    ],
+    TemaLangit: [
+        // Ikon dan tautan di bidang langit
+        ['brand-600', 'canvas', 3],
+        ['brand-600', 'brand-50', 3],
+        ['brand-600', 'brand-100', 3],
+        // Hero, header, dan footer terang
+        ['ink', 'brand-100', 4.5],
+        ['ink', 'brand-50', 4.5],
+        ['ink-muted', 'brand-100', 4.5],
+        ['ink-muted', 'brand-50', 4.5],
+        ['brand-700', 'brand-50', 4.5],
+        ['brand-800', 'brand-100', 4.5],
+        ['brand-900', 'brand-100', 4.5],
+        ['brand-950', 'brand-50', 4.5],
+        // Chip kuning (tanggal agenda, ikon bagian, ikon akses cepat)
+        ['brand-950', 'gold-200', 4.5],
+        ['brand-900', 'gold-200', 4.5],
+        ['brand-900', 'gold-300', 4.5],
+        // Cincin fokus: kuning dan biru tua di atas langit
+        ['gold-400', 'brand-950', 3],
+    ],
+};
+
+const PAIRS = [...COMMON, ...(THEME_PAIRS[THEME] ?? [])];
+
 const css = readFileSync(CSS, 'utf8');
+console.log(`Tema: ${THEME}\n`);
 const tokens = new Map(
     [...css.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [
         m[1],

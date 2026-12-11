@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-12-12
+
+Tema publik ketiga, **TemaLangit**.
+
+### Ditambahkan
+
+- **TemaLangit** (`resources/js/Themes/TemaLangit`): tema baru dari nol dengan biru langit yang cerah dan aksen kuning matahari. Header lengket yang terang, hero langit dengan matahari dan awan yang melayang pelan, tepi awan menuju footer, dan footer terang. Setiap judul bagian punya ikon dalam chip kuning (Berita, Agenda, Layanan, Satu Data, JDIH), kartu layanan berikon, tautan akses cepat berchip kuning, dan tanggal agenda berlatar kuning. Kartu muncul bertahap saat di-scroll dan terangkat saat disorot. Semua 10 blok Page Builder, halaman berita (dengan tombol bagikan), layanan, PPID, dan E-SAKIP tersedia. Bukan tema bawaan: aktifkan lewat `VITE_THEMES=TemaModern,TemaLangit` (tema pertama = bawaan), build ulang image, lalu pilih di **Pengaturan situs → Tema situs** atau per halaman.
+- Gerak aman: hanya `transform` dan `opacity`, konten tetap terlihat penuh tanpa JavaScript dan saat SSR, dan semua animasi mati saat `prefers-reduced-motion` atau "Hentikan animasi" di widget aksesibilitas (diuji).
+- `docs/DESIGN-LANGIT.md` (palet, peran warna, kontras, gerak) dan README tema.
+- `tests/Feature/Themes/ThemeCompletenessTest.php`: setiap folder tema wajib punya komponen untuk setiap tipe blok, kerangka dan views, deskripsi di `config/themes.php`, serta tanpa kode warna mentah.
+
+### Diubah
+
+- `npm run theme:contrast` kini menerima nama tema (`npm run theme:contrast -- TemaLangit`; bawaan tetap TemaSingkawang) dengan daftar pasangan umum dan khusus tema. Untuk TemaLangit: 38 pasangan lolos, semua warna di dalam gamut sRGB.
+- Hasil axe-core 4.14 (WCAG 2.0 sampai 2.2 AA) untuk TemaLangit: 0 pelanggaran pada beranda, daftar dan detail layanan, daftar dan detail berita, PPID, dan E-SAKIP di 1280 px dan 390 px.
+
 ## [3.15.0] - 2026-12-12
 
 Halaman berita lebih ringkas dan bisa dibagikan ke media sosial.
@@ -404,7 +420,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.15.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.16.0...HEAD
+[3.16.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.15.0...v3.16.0
 [3.15.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.12.0...v3.13.0

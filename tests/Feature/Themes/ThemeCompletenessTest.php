@@ -1,0 +1,70 @@
+<?php
+
+use App\Services\PageBuilder\BlockRegistry;
+
+/**
+ * Setiap folder tema harus lengkap: satu komponen per tipe blok, halaman
+ * non-blok, kerangka, token CSS, dan terdaftar di config/themes.php. Tema yang
+ * kurang satu komponen membuat blok itu kosong di situs.
+ */
+function themesRoot(): string
+{
+    // Tanpa resource_path(): dataset Pest dievaluasi sebelum aplikasi menyala.
+    return dirname(__DIR__, 3).'/resources/js/Themes';
+}
+
+function themeFolders(): array
+{
+    return array_map('basename', glob(themesRoot().'/*', GLOB_ONLYDIR));
+}
+
+it('has at least the three bundled themes', function () {
+    expect(themeFolders())->toContain('TemaModern', 'TemaSingkawang', 'TemaLangit');
+});
+
+it('provides a component for every block type', function (string $theme) {
+    $missing = collect(app(BlockRegistry::class)->types())
+        ->reject(fn (string $type) => is_file(themesRoot()."/{$theme}/Components/{$type}.vue"))
+        ->values()
+        ->all();
+
+    expect($missing)->toBe([]);
+})->with(fn () => themeFolders());
+
+it('provides the layout, views, and stylesheet', function (string $theme) {
+    foreach ([
+        'theme.css',
+        'Layouts/SiteLayout.vue',
+        'Views/ArticleIndex.vue',
+        'Views/ArticleShow.vue',
+        'Views/ServiceIndex.vue',
+        'Views/ServiceShow.vue',
+        'Views/PpidIndex.vue',
+        'Views/SakipIndex.vue',
+    ] as $file) {
+        expect(is_file(themesRoot()."/{$theme}/{$file}"))
+            ->toBeTrue("{$theme} tidak punya {$file}");
+    }
+})->with(fn () => themeFolders());
+
+it('is described in config/themes.php', function (string $theme) {
+    expect(config("themes.labels.{$theme}.label"))->toBeString()->not->toBe('')
+        ->and(config("themes.labels.{$theme}.description"))->toBeString()->not->toBe('')
+        ->and(config("themes.fonts.{$theme}"))->toBeArray()->not->toBeEmpty();
+})->with(fn () => themeFolders());
+
+it('uses design tokens instead of raw colours', function (string $theme) {
+    $offenders = [];
+
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(themesRoot()."/{$theme}", FilesystemIterator::SKIP_DOTS)) as $file) {
+        if (! in_array($file->getExtension(), ['vue', 'ts'], true)) {
+            continue;
+        }
+
+        if (preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/', file_get_contents($file->getPathname())) === 1) {
+            $offenders[] = $file->getFilename();
+        }
+    }
+
+    expect($offenders)->toBe([]);
+})->with(fn () => themeFolders());
