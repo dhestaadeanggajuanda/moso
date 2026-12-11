@@ -7,16 +7,20 @@ import BlockCanvas from '@/Builder/BlockCanvas.vue';
 import BlockPalette from '@/Builder/BlockPalette.vue';
 import AgendaKegiatanInspector from '@/Builder/inspectors/AgendaKegiatanInspector.vue';
 import AksesCepatInspector from '@/Builder/inspectors/AksesCepatInspector.vue';
+import AngkaKunciInspector from '@/Builder/inspectors/AngkaKunciInspector.vue';
 import DokumenTerbaruInspector from '@/Builder/inspectors/DokumenTerbaruInspector.vue';
 import FaqInspector from '@/Builder/inspectors/FaqInspector.vue';
+import GaleriFotoInspector from '@/Builder/inspectors/GaleriFotoInspector.vue';
 import HeroBannerInspector from '@/Builder/inspectors/HeroBannerInspector.vue';
 import HeroSliderInspector from '@/Builder/inspectors/HeroSliderInspector.vue';
 import JdihProdukHukumInspector from '@/Builder/inspectors/JdihProdukHukumInspector.vue';
 import LayananListInspector from '@/Builder/inspectors/LayananListInspector.vue';
 import NewsGridHybridInspector from '@/Builder/inspectors/NewsGridHybridInspector.vue';
 import PengumumanInspector from '@/Builder/inspectors/PengumumanInspector.vue';
+import ProfilPimpinanInspector from '@/Builder/inspectors/ProfilPimpinanInspector.vue';
 import RichTextInspector from '@/Builder/inspectors/RichTextInspector.vue';
 import SatuDataDatasetsInspector from '@/Builder/inspectors/SatuDataDatasetsInspector.vue';
+import TautanTerkaitInspector from '@/Builder/inspectors/TautanTerkaitInspector.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useBuilderStore } from '@/stores/builder';
@@ -57,6 +61,10 @@ const inspectors: Record<BlockType, Component> = {
     DokumenTerbaru: DokumenTerbaruInspector,
     Pengumuman: PengumumanInspector,
     Faq: FaqInspector,
+    GaleriFoto: GaleriFotoInspector,
+    ProfilPimpinan: ProfilPimpinanInspector,
+    TautanTerkait: TautanTerkaitInspector,
+    AngkaKunci: AngkaKunciInspector,
 };
 
 store.load(props.blocks);

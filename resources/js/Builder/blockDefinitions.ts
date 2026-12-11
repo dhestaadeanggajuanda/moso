@@ -1,18 +1,22 @@
 import type { LucideIcon } from '@lucide/vue';
 import {
     CalendarDays,
-    ClipboardList,
+    Camera,
+    ChartColumn,
     CircleQuestionMark,
+    ClipboardList,
     Database,
     FileDown,
     GalleryHorizontalEnd,
     Image,
     Images,
     LayoutGrid,
+    Link2,
     Megaphone,
     Newspaper,
     Scale,
     Type,
+    UserRound,
 } from '@lucide/vue';
 import type { AnyPageBlock, BlockType } from '@/types/blocks';
 
@@ -34,6 +38,10 @@ export const blockIcons: Record<BlockType, LucideIcon> = {
     DokumenTerbaru: FileDown,
     Pengumuman: Megaphone,
     Faq: CircleQuestionMark,
+    GaleriFoto: Camera,
+    ProfilPimpinan: UserRound,
+    TautanTerkait: Link2,
+    AngkaKunci: ChartColumn,
 };
 
 const documentSourceLabels = {
@@ -117,6 +125,25 @@ export function blockSummary(block: AnyPageBlock): string {
         }
         case 'Faq':
             return `${block.props.items.length} pertanyaan`;
+        case 'GaleriFoto':
+            return `${block.props.items.length} foto · ${block.props.columns} kolom`;
+        case 'ProfilPimpinan':
+            return (
+                [block.props.name, block.props.position]
+                    .filter(Boolean)
+                    .join(' · ') || 'Belum diisi'
+            );
+        case 'TautanTerkait':
+            return (
+                block.props.items.map((item) => item.label).join(' · ') ||
+                'Belum ada tautan'
+            );
+        case 'AngkaKunci':
+            return (
+                block.props.items
+                    .map((item) => `${item.value} ${item.label}`.trim())
+                    .join(' · ') || 'Belum ada angka'
+            );
         case 'LayananList':
             return block.props.show_search
                 ? `${block.props.limit} layanan · dengan kolom cari`
