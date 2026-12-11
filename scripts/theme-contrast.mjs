@@ -42,6 +42,13 @@ const COMMON = [
     ['brand-950', 'canvas', 4.5],
     ['brand-950', 'mist', 4.5],
     ['brand-950', 'brand-100', 4.5],
+    // Kotak pengumuman: info (brand-50) dan penting (gold-200)
+    ['ink', 'brand-50', 4.5],
+    ['brand-900', 'brand-50', 4.5],
+    ['brand-950', 'brand-50', 4.5],
+    ['ink', 'gold-200', 4.5],
+    ['brand-900', 'gold-200', 4.5],
+    ['brand-950', 'gold-200', 4.5],
     // Tombol utama (teks putih) dan tombol kuning
     ['canvas', 'brand-700', 4.5],
     ['canvas', 'brand-800', 4.5],

@@ -104,6 +104,38 @@ export type JdihProdukHukumProps = {
     status: 'berlaku' | 'dicabut' | null;
 };
 
+export type DokumenTerbaruSource = 'ppid' | 'sakip' | 'semua';
+
+export type DokumenTerbaruProps = {
+    title: string | null;
+    source: DokumenTerbaruSource;
+    limit: number;
+};
+
+export type PengumumanLevel = 'info' | 'penting';
+
+export type PengumumanProps = {
+    title: string;
+    /** Teks polos. */
+    body: string;
+    level: PengumumanLevel;
+    link_label: string | null;
+    link_url: string | null;
+    /** Tanggal terakhir tampil (YYYY-MM-DD, sampai akhir hari); null = tanpa batas. */
+    expires_on: string | null;
+};
+
+export type FaqItem = {
+    question: string;
+    /** Teks polos; baris kosong memisahkan paragraf. */
+    answer: string;
+};
+
+export type FaqProps = {
+    title: string | null;
+    items: FaqItem[];
+};
+
 export type BlockPropsMap = {
     HeroBanner: HeroBannerProps;
     NewsGridHybrid: NewsGridHybridProps;
@@ -115,6 +147,9 @@ export type BlockPropsMap = {
     NewsCarousel: NewsCarouselProps;
     SatuDataDatasets: SatuDataDatasetsProps;
     JdihProdukHukum: JdihProdukHukumProps;
+    DokumenTerbaru: DokumenTerbaruProps;
+    Pengumuman: PengumumanProps;
+    Faq: FaqProps;
 };
 
 export type BlockType = keyof BlockPropsMap;
@@ -166,6 +201,20 @@ export type ServiceSummary = {
     cost: string;
     is_free: boolean;
     url: string;
+};
+
+/** Dokumen PPID atau E-SAKIP untuk blok Dokumen Terbaru. Unduhan lewat route aplikasi. */
+export type DocumentItem = {
+    id: string;
+    source: 'ppid' | 'sakip';
+    title: string;
+    description: string | null;
+    /** Kategori (PPID) atau jenis dokumen (E-SAKIP). */
+    badge: string;
+    year: number | null;
+    file_size: number;
+    published_at: string | null;
+    download_url: string;
 };
 
 /** Dataset Satu Data ternormalisasi (App\Services\SatuData\DatasetItem). Semua teks polos. */
@@ -227,6 +276,14 @@ export type BlockDataMap = {
         /** Daftar produk hukum di situs JDIH. */
         index_url: string;
     } | null;
+    DokumenTerbaru: {
+        items: DocumentItem[];
+        /** Tautan "lihat semua": satu per sumber yang dipilih. */
+        links: { label: string; url: string }[];
+    } | null;
+    /** `active` false setelah tanggal kedaluwarsa: tema tidak merender apa pun. */
+    Pengumuman: { active: boolean } | null;
+    Faq: null;
 };
 
 export type HydratedBlock<T extends BlockType = BlockType> = PageBlock<T> & {

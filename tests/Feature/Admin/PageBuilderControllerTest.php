@@ -58,11 +58,14 @@ it('shows the builder with the registered block catalog', function () {
         ->get(route('admin.pages.builder', $page))
         ->assertInertia(fn (Assert $inertia) => $inertia
             ->component('admin/pages/Builder')
-            ->has('catalog', 10)
+            ->has('catalog', 13)
             ->where('catalog.1.type', 'NewsGridHybrid')
             ->where('catalog.1.defaults.fetch_media_center', false)
             ->where('catalog.8.type', 'SatuDataDatasets')
             ->where('catalog.9.type', 'JdihProdukHukum')
+            ->where('catalog.10.type', 'DokumenTerbaru')
+            ->where('catalog.11.type', 'Pengumuman')
+            ->where('catalog.12.type', 'Faq')
             ->where('satudataOrganizations', [['value' => 'dinas-kesehatan', 'label' => 'Dinas Kesehatan']])
             ->where('jdihJenisOptions', [['value' => 'peraturan-walikota', 'label' => 'Peraturan Walikota']]));
 });
@@ -77,7 +80,7 @@ it('still opens the builder with empty dropdowns when Satu Data and JDIH are dow
         ->get(route('admin.pages.builder', $page))
         ->assertOk()
         ->assertInertia(fn (Assert $inertia) => $inertia
-            ->has('catalog', 10)
+            ->has('catalog', 13)
             ->where('satudataOrganizations', [])
             ->where('jdihJenisOptions', []));
 });
@@ -104,6 +107,54 @@ it('stores SatuDataDatasets and JdihProdukHukum blocks and strips unknown props'
         ]],
     ]);
 });
+
+it('stores DokumenTerbaru, Pengumuman, and Faq blocks and strips unknown props', function () {
+    $page = Page::factory()->create();
+    $dokumen = block('DokumenTerbaru', ['title' => 'Dokumen', 'source' => 'ppid', 'limit' => 3, 'url' => 'https://evil.test']);
+    $pengumuman = block('Pengumuman', [
+        'title' => 'Libur', 'body' => 'Kantor tutup.', 'level' => 'penting', 'link_label' => 'Selengkapnya',
+        'link_url' => '/berita', 'expires_on' => '2026-12-31', 'html' => '<script>x</script>',
+    ]);
+    $faq = block('Faq', ['title' => null, 'items' => [
+        ['question' => 'Jam layanan?', 'answer' => 'Senin sampai Jumat.', 'html' => '<b>x</b>'],
+    ]]);
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [$dokumen, $pengumuman, $faq]])
+        ->assertRedirect(route('admin.pages.builder', $page));
+
+    expect($page->fresh()->content_blocks)->toBe([
+        ['id' => $dokumen['id'], 'type' => 'DokumenTerbaru', 'props' => ['title' => 'Dokumen', 'source' => 'ppid', 'limit' => 3]],
+        ['id' => $pengumuman['id'], 'type' => 'Pengumuman', 'props' => [
+            'title' => 'Libur', 'body' => 'Kantor tutup.', 'level' => 'penting', 'link_label' => 'Selengkapnya',
+            'link_url' => '/berita', 'expires_on' => '2026-12-31',
+        ]],
+        ['id' => $faq['id'], 'type' => 'Faq', 'props' => [
+            'title' => null, 'items' => [['question' => 'Jam layanan?', 'answer' => 'Senin sampai Jumat.']],
+        ]],
+    ]);
+});
+
+it('rejects invalid props of the document, announcement, and FAQ blocks', function (string $type, array $props, string $key) {
+    $page = Page::factory()->create();
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [block($type, $props)]])
+        ->assertInvalid(["blocks.0.props.{$key}"]);
+
+    expect($page->fresh()->content_blocks)->toBe([]);
+})->with([
+    'sumber dokumen asing' => ['DokumenTerbaru', ['title' => null, 'source' => 'rahasia', 'limit' => 3], 'source'],
+    'jumlah dokumen 0' => ['DokumenTerbaru', ['title' => null, 'source' => 'ppid', 'limit' => 0], 'limit'],
+    'pengumuman tautan javascript' => ['Pengumuman', ['title' => 'A', 'body' => 'B', 'level' => 'info', 'link_label' => 'Klik', 'link_url' => 'javascript:alert(1)', 'expires_on' => null], 'link_url'],
+    'pengumuman tautan tanpa teks' => ['Pengumuman', ['title' => 'A', 'body' => 'B', 'level' => 'info', 'link_label' => null, 'link_url' => '/berita', 'expires_on' => null], 'link_label'],
+    'pengumuman tingkat asing' => ['Pengumuman', ['title' => 'A', 'body' => 'B', 'level' => 'darurat', 'link_label' => null, 'link_url' => null, 'expires_on' => null], 'level'],
+    'pengumuman tanggal salah' => ['Pengumuman', ['title' => 'A', 'body' => 'B', 'level' => 'info', 'link_label' => null, 'link_url' => null, 'expires_on' => '31/12/2026'], 'expires_on'],
+    'pengumuman tanpa isi' => ['Pengumuman', ['title' => 'A', 'body' => '', 'level' => 'info', 'link_label' => null, 'link_url' => null, 'expires_on' => null], 'body'],
+    'faq kosong' => ['Faq', ['title' => null, 'items' => []], 'items'],
+    'faq jawaban kosong' => ['Faq', ['title' => null, 'items' => [['question' => 'Apa?', 'answer' => '']]], 'items.0.answer'],
+    'faq pertanyaan kosong' => ['Faq', ['title' => null, 'items' => [['question' => '', 'answer' => 'Ini.']]], 'items.0.question'],
+]);
 
 it('rejects Satu Data organizations and JDIH filters that are not plain slugs', function (string $type, string $prop, string $value) {
     $page = Page::factory()->create();
