@@ -4,6 +4,13 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.18.1] - 2026-12-12
+
+### Diperbaiki
+
+- **TemaModern, detail layanan:** daftar "Ringkasan layanan" memakai markup `<dl>` yang tidak valid (ikon dan `div` pembungkus langsung di dalam `dl`), dilaporkan axe sebagai `definition-list` dan `dlitem` (4 butir). Kini memakai pola `dl > div > dt + dd` seperti TemaSingkawang dan TemaLangit; tampilannya tidak berubah. Setelah perbaikan, axe WCAG 2.2 AA tidak menemukan pelanggaran di semua tampilan publik (beranda, berita, layanan, PPID, E-SAKIP) pada ketiga tema.
+- **TemaModern, palet:** tiga token (`brand-50`, `gold-300`, `mc`; `local-soft` ikut karena merujuk `brand-50`) berada di luar gamut sRGB sehingga peramban memetakan ulang warnanya. Chroma diturunkan ke nilai tertinggi yang masih di dalam gamut (0,014 jadi 0,013; 0,13 jadi 0,129; 0,085 jadi 0,079), selisihnya tidak terlihat. `npm run theme:contrast -- TemaModern` kini lolos tanpa peringatan gamut; `DESIGN.md` disesuaikan.
+
 ## [3.18.0] - 2026-12-12
 
 Empat blok Page Builder baru, tanpa integrasi luar: Galeri Foto, Profil Pimpinan, Tautan Terkait, dan Angka Kunci.
@@ -455,7 +462,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.18.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.18.1...HEAD
+[3.18.1]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.18.0...v3.18.1
 [3.18.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.17.0...v3.18.0
 [3.17.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.16.0...v3.17.0
 [3.16.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.15.0...v3.16.0

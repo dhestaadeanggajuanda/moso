@@ -93,60 +93,58 @@ const phoneHref = computed(() =>
                             Ringkasan layanan
                         </h2>
                         <dl class="mt-4 grid gap-4">
-                            <div class="flex gap-3">
-                                <Timer
-                                    class="text-brand-600 mt-0.5 size-5 flex-none"
-                                    aria-hidden="true"
-                                />
-                                <div>
-                                    <dt class="text-ink-muted text-sm">
-                                        Jangka waktu
-                                    </dt>
-                                    <dd class="text-ink font-bold">
-                                        {{ service.processing_time }}
-                                    </dd>
-                                </div>
+                            <div>
+                                <dt
+                                    class="text-ink-muted flex items-center gap-2 text-sm"
+                                >
+                                    <Timer
+                                        class="text-brand-600 size-5 flex-none"
+                                        aria-hidden="true"
+                                    />
+                                    Jangka waktu
+                                </dt>
+                                <dd class="text-ink pl-7 font-bold">
+                                    {{ service.processing_time }}
+                                </dd>
                             </div>
-                            <div class="flex gap-3">
-                                <CircleCheck
-                                    v-if="service.is_free"
-                                    class="text-ok mt-0.5 size-5 flex-none"
-                                    aria-hidden="true"
-                                />
-                                <Wallet
-                                    v-else
-                                    class="text-brand-600 mt-0.5 size-5 flex-none"
-                                    aria-hidden="true"
-                                />
-                                <div>
-                                    <dt class="text-ink-muted text-sm">
-                                        Biaya
-                                    </dt>
-                                    <dd
-                                        class="font-bold"
-                                        :class="
-                                            service.is_free
-                                                ? 'text-ok'
-                                                : 'text-ink'
-                                        "
-                                    >
-                                        {{ service.cost }}
-                                    </dd>
-                                </div>
+                            <div>
+                                <dt
+                                    class="text-ink-muted flex items-center gap-2 text-sm"
+                                >
+                                    <CircleCheck
+                                        v-if="service.is_free"
+                                        class="text-ok size-5 flex-none"
+                                        aria-hidden="true"
+                                    />
+                                    <Wallet
+                                        v-else
+                                        class="text-brand-600 size-5 flex-none"
+                                        aria-hidden="true"
+                                    />
+                                    Biaya
+                                </dt>
+                                <dd
+                                    class="pl-7 font-bold"
+                                    :class="
+                                        service.is_free ? 'text-ok' : 'text-ink'
+                                    "
+                                >
+                                    {{ service.cost }}
+                                </dd>
                             </div>
-                            <div v-if="service.product" class="flex gap-3">
-                                <Package
-                                    class="text-brand-600 mt-0.5 size-5 flex-none"
-                                    aria-hidden="true"
-                                />
-                                <div>
-                                    <dt class="text-ink-muted text-sm">
-                                        Produk layanan
-                                    </dt>
-                                    <dd class="text-ink font-bold">
-                                        {{ service.product }}
-                                    </dd>
-                                </div>
+                            <div v-if="service.product">
+                                <dt
+                                    class="text-ink-muted flex items-center gap-2 text-sm"
+                                >
+                                    <Package
+                                        class="text-brand-600 size-5 flex-none"
+                                        aria-hidden="true"
+                                    />
+                                    Produk layanan
+                                </dt>
+                                <dd class="text-ink pl-7 font-bold">
+                                    {{ service.product }}
+                                </dd>
                             </div>
                         </dl>
 
