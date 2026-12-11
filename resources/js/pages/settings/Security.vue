@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { ShieldAlert } from '@lucide/vue';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
@@ -15,6 +17,9 @@ import ManageTwoFactor from '@/components/ManageTwoFactor.vue';
 // oxfmt-ignore
 type Props = {
     passwordRules: string;
+    /** Peran pengguna wajib 2FA dan belum mengaktifkannya: panel admin terkunci. */
+    twoFactorRequired?: boolean;
+    twoFactorRoles?: string[];
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
 
@@ -36,6 +41,43 @@ defineOptions({
     <Head title="Security settings" />
 
     <h1 class="sr-only">Security settings</h1>
+
+    <Alert
+        v-if="twoFactorRequired"
+        role="alert"
+        class="border-amber-500/60 bg-amber-50 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"
+    >
+        <ShieldAlert aria-hidden="true" />
+        <AlertTitle>
+            Aktifkan autentikasi dua langkah (2FA) untuk membuka panel admin
+        </AlertTitle>
+        <AlertDescription class="text-amber-950 dark:text-amber-100">
+            <p>
+                Akun dengan peran
+                {{ (twoFactorRoles ?? []).join(' atau ') }} wajib memakai 2FA
+                sebelum boleh memakai panel admin. Itu sebabnya setiap menu
+                admin membawa Anda kembali ke halaman ini.
+                <strong>
+                    Mengganti kata sandi tidak diperlukan dan tidak membuka
+                    panel.
+                </strong>
+            </p>
+            <ol class="mt-2 list-decimal space-y-1 pl-5">
+                <li>
+                    Pasang aplikasi autentikator di ponsel (Google
+                    Authenticator, Microsoft Authenticator, atau Authy).
+                </li>
+                <li>
+                    Di bagian "Two-factor authentication" di bawah, klik
+                    <strong>Enable 2FA</strong>, lalu pindai kode QR.
+                </li>
+                <li>
+                    Masukkan kode 6 digit dari aplikasi untuk menyelesaikan, dan
+                    simpan kode pemulihan di tempat aman.
+                </li>
+            </ol>
+        </AlertDescription>
+    </Alert>
 
     <div class="space-y-6">
         <Heading
