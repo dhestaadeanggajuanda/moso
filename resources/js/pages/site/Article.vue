@@ -30,6 +30,13 @@ const description = computed(
         <meta property="og:description" :content="description" />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" :content="site.name" />
+        <meta property="og:url" :content="article.url" />
+        <meta property="og:locale" content="id_ID" />
+        <link rel="canonical" :href="article.url" />
+        <meta
+            name="twitter:card"
+            :content="article.image_url ? 'summary_large_image' : 'summary'"
+        />
         <meta
             v-if="article.image_url"
             property="og:image"

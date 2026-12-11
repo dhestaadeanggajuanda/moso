@@ -6,6 +6,7 @@
 -->
 <script setup lang="ts">
 import { ArrowLeft, UserRound } from '@lucide/vue';
+import ShareButtons from '@/Core/ShareButtons.vue';
 import type { PublicArticle, SiteContext } from '@/types/site';
 import { formatDate } from '../Partials/format';
 import SourceBadge from '../Partials/SourceBadge.vue';
@@ -19,9 +20,7 @@ defineProps<{
 <template>
     <article>
         <header class="border-line bg-mist border-b">
-            <div
-                class="mx-auto max-w-4xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-14 lg:px-8"
-            >
+            <div class="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
                 <nav aria-label="Remah roti" class="text-ink-muted text-sm">
                     <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <li>
@@ -45,20 +44,13 @@ defineProps<{
                 </nav>
 
                 <h1
-                    class="text-brand-950 mt-5 text-3xl leading-[1.15] font-extrabold tracking-tight sm:text-4xl lg:text-[2.75rem]"
+                    class="text-brand-950 mt-3 text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl lg:text-4xl"
                 >
                     {{ article.title }}
                 </h1>
 
-                <p
-                    v-if="article.excerpt"
-                    class="text-ink-muted mt-4 max-w-3xl text-lg leading-relaxed sm:text-xl"
-                >
-                    {{ article.excerpt }}
-                </p>
-
                 <div
-                    class="text-ink-muted mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+                    class="text-ink-muted mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm"
                 >
                     <SourceBadge source="local" />
                     <time
@@ -73,42 +65,56 @@ defineProps<{
                         <span class="sr-only">Penulis: </span>
                         {{ article.author }}
                     </span>
+                    <ul
+                        v-if="article.categories.length"
+                        class="flex flex-wrap gap-1.5"
+                        aria-label="Kategori"
+                    >
+                        <li
+                            v-for="category in article.categories"
+                            :key="category.slug"
+                            class="bg-canvas text-brand-800 ring-line rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1"
+                        >
+                            {{ category.name }}
+                        </li>
+                    </ul>
                 </div>
 
-                <ul
-                    v-if="article.categories.length"
-                    class="mt-4 flex flex-wrap gap-2"
-                    aria-label="Kategori"
+                <p
+                    v-if="article.excerpt"
+                    class="text-ink-muted mt-3 text-base leading-relaxed sm:text-lg"
                 >
-                    <li
-                        v-for="category in article.categories"
-                        :key="category.slug"
-                        class="bg-canvas text-brand-800 ring-line rounded-full px-3 py-1 text-sm font-semibold ring-1"
-                    >
-                        {{ category.name }}
-                    </li>
-                </ul>
+                    {{ article.excerpt }}
+                </p>
+
+                <ShareButtons
+                    :url="article.url"
+                    :title="article.title"
+                    class="mt-4"
+                />
             </div>
         </header>
 
-        <figure
-            v-if="article.image_url"
-            class="mx-auto mt-8 max-w-5xl px-4 sm:mt-10 sm:px-6 lg:px-8"
-        >
-            <img
-                :src="article.image_url"
-                :alt="article.image_alt ?? ''"
-                fetchpriority="high"
-                decoding="async"
-                class="rounded-card bg-brand-50 aspect-[16/9] w-full object-cover shadow-card"
-            />
-        </figure>
+        <div class="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+            <figure v-if="article.image_url" class="mb-6">
+                <img
+                    :src="article.image_url"
+                    :alt="article.image_alt ?? ''"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="rounded-card bg-brand-50 aspect-[16/9] w-full object-cover shadow-card"
+                />
+            </figure>
 
-        <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
             <!-- Isi artikel sudah disanitasi server (HtmlSanitizer) sebelum disimpan. -->
             <div class="prose-moso" v-html="article.body" />
 
-            <div class="border-line mt-12 border-t pt-6">
+            <div class="border-line mt-8 grid gap-3 border-t pt-5">
+                <ShareButtons
+                    :url="article.url"
+                    :title="article.title"
+                    label="Bagikan berita ini (bawah artikel)"
+                />
                 <a
                     :href="site.links.news"
                     class="group text-brand-700 hover:text-brand-900 inline-flex min-h-11 items-center gap-2 font-bold"

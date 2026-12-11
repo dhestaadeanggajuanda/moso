@@ -4,6 +4,19 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-12
+
+Halaman berita lebih ringkas dan bisa dibagikan ke media sosial.
+
+### Ditambahkan
+
+- **Tombol bagikan** di halaman detail berita (atas dan bawah artikel): WhatsApp, Facebook, X, Telegram, **Salin tautan**, dan tombol **Bagikan** bawaan ponsel bila peramban mendukungnya. Tautan jaringan berupa `<a>` biasa sehingga berfungsi tanpa JavaScript dan saat SSR; salin tautan punya cadangan untuk halaman tanpa izin clipboard dan mengumumkan "Tautan artikel disalin" ke pembaca layar. Komponennya satu, `Core/ShareButtons.vue`, dan memakai token warna umum sehingga ikut gaya tema mana pun (TemaModern, TemaSingkawang, dan tema berikutnya).
+- Prop `article.url` (alamat lengkap artikel) dari `Site\ArticleController@show`. Dipakai tombol bagikan dan tag baru di `<head>`: `og:url`, `og:locale`, `rel="canonical"`, dan `twitter:card` (`summary_large_image` bila artikel punya gambar), supaya pratinjau saat dibagikan ke WhatsApp, Facebook, dan X rapi.
+
+### Diubah
+
+- **Detail berita lebih ringkas** di TemaModern dan TemaSingkawang: kolom baca 3xl (sebelumnya 4xl, gambar 5xl), judul lebih kecil (`text-2xl` ponsel sampai `text-4xl`), padding atas dan bawah dipangkas, kategori menjadi chip kecil sebaris dengan tanggal dan penulis, gambar utama berada di kolom yang sama dengan isi, dan jarak antarparagraf, judul bagian, serta garis pemisah di `.prose-moso` dirapatkan (juga berlaku untuk blok Teks Page Builder).
+
 ## [3.14.0] - 2026-12-12
 
 Dashboard admin yang berisi ringkasan kerja, menggantikan halaman kerangka kosong bawaan starter kit.
@@ -391,7 +404,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.14.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.15.0...HEAD
+[3.15.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.14.0...v3.15.0
 [3.14.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.1...v3.12.0

@@ -54,6 +54,8 @@ export type PublicPage = {
 export type PublicArticle = {
     title: string;
     slug: string;
+    /** Alamat lengkap halaman artikel (untuk bagikan dan tag meta). */
+    url: string;
     excerpt: string | null;
     /** HTML yang sudah disanitasi server. */
     body: string;
