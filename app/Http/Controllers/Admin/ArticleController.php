@@ -29,6 +29,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -147,6 +148,7 @@ class ArticleController extends Controller
             ],
             'categories' => $this->categoryOptions(),
             'ai' => $this->aiOptions($agentic),
+            'defaults' => $this->formDefaults(),
         ]);
     }
 
@@ -205,6 +207,7 @@ class ArticleController extends Controller
             ],
             'categories' => $this->categoryOptions(),
             'ai' => $this->aiOptions($agentic),
+            'defaults' => $this->formDefaults(),
         ]);
     }
 
@@ -313,7 +316,30 @@ class ArticleController extends Controller
         $data = $request->safe()->only(['title', 'slug', 'excerpt', 'body', 'image_alt']);
         $data['body'] = $sanitizer->sanitize($data['body']);
 
+        // Ringkasan dipakai kartu berita, paragraf pembuka, dan deskripsi mesin pencari:
+        // bila penulis tidak mengisinya, ambil dari awal isi artikel.
+        if (blank($data['excerpt'] ?? null)) {
+            $data['excerpt'] = $this->excerptFromBody($data['body']);
+        }
+
         return $data;
+    }
+
+    /**
+     * Awal isi artikel sebagai teks polos (maks. 200 karakter, dipotong di batas kata).
+     * Judul bagian dilewati supaya ringkasan berupa kalimat, bukan "Latar belakang".
+     */
+    private function excerptFromBody(string $html): ?string
+    {
+        $withoutHeadings = preg_replace('#<h[1-6][^>]*>.*?</h[1-6]>#is', ' ', $html) ?? $html;
+        $text = html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />', '</li>'], ' ', $withoutHeadings)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? '');
+
+        if ($text === '') {
+            return null;
+        }
+
+        return Str::of($text)->limit(200, '…', preserveWords: true)->toString();
     }
 
     /**
@@ -407,6 +433,17 @@ class ArticleController extends Controller
             'requires_note' => $action->requiresNote(),
             'allows_schedule' => $action->allowsSchedule(),
         ], $actions);
+    }
+
+    /**
+     * Nilai awal form. Tanggal terbit diisi "sekarang" (zona waktu aplikasi) dari server, bukan dari
+     * jam peramban, supaya sama dengan jam yang dipakai saat artikel diterbitkan.
+     *
+     * @return array{published_at: string}
+     */
+    private function formDefaults(): array
+    {
+        return ['published_at' => now()->format('Y-m-d\TH:i')];
     }
 
     /**

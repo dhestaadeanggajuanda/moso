@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AgendaController;
 use App\Http\Controllers\Admin\ArticleAiDraftController;
 use App\Http\Controllers\Admin\ArticleCommentController;
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\ArticleImageController;
 use App\Http\Controllers\Admin\ArticleWorkflowController;
 use App\Http\Controllers\Admin\AssistantController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -37,6 +38,11 @@ Route::middleware(['auth', 'verified', EnsureTwoFactorForPrivilegedRoles::class]
             ->whereUuid('aiDraft')
             ->middleware('throttle:60,1,ai-draft-status')
             ->name('articles.ai-drafts.show');
+
+        // Gambar di dalam isi artikel (editor visual). Sebelum resource agar tidak tertangkap articles/{article}.
+        Route::post('articles/images', [ArticleImageController::class, 'store'])
+            ->middleware('throttle:30,1,article-images')
+            ->name('articles.images.store');
 
         Route::resource('articles', ArticleController::class);
         // Alur persetujuan (Fase 5): status hanya berubah lewat endpoint ini.

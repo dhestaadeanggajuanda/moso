@@ -32,7 +32,17 @@ class ArticleRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:200', 'alpha_dash:ascii', Rule::unique(Article::class)->ignore($article)],
             'excerpt' => ['nullable', 'string', 'max:500'],
-            'body' => ['required', 'string', 'max:500000'],
+            'body' => [
+                'required',
+                'string',
+                'max:500000',
+                // Editor visual yang kosong tetap mengirim "<p></p>": tolak bila tidak ada teks maupun gambar.
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! self::hasContent((string) $value)) {
+                        $fail('Isi artikel wajib diisi.');
+                    }
+                },
+            ],
             'image' => ['nullable', ...SecureUploadService::imageRules()],
             'remove_image' => ['boolean'],
             // Teks alternatif wajib bila artikel punya gambar (WCAG 1.1.1).
@@ -68,6 +78,20 @@ class ArticleRequest extends FormRequest
             'category_ids' => 'kategori',
             'published_at' => 'tanggal terbit',
         ];
+    }
+
+    /**
+     * Ada teks yang terlihat atau minimal satu gambar (spasi, &nbsp;, dan tag kosong tidak dihitung).
+     */
+    public static function hasContent(string $html): bool
+    {
+        if (stripos($html, '<img') !== false) {
+            return true;
+        }
+
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return preg_replace('/[\s\x{00A0}]+/u', '', $text) !== '';
     }
 
     private function article(): ?Article

@@ -35,3 +35,32 @@ it('keeps safe formatting and images from the public bucket', function () {
         ->toContain('rel="noopener noreferrer"')
         ->toContain('src="https://media.example.go.id/moso-public/a.webp"');
 });
+
+it('keeps what the visual editor produces', function () {
+    $html = '<h2>Rincian</h2><h3>Anak judul</h3><p><strong>Tebal</strong>, <em>miring</em>, dan <u>garis bawah</u>.</p>'
+        .'<ul><li><p>Satu</p></li><li><p>Dua</p></li></ul><ol><li><p>Pertama</p></li></ol>'
+        .'<blockquote><p>Kutipan</p></blockquote>'
+        .'<img src="https://media.example.go.id/moso-public/articles/2026/12/a.webp" alt="Warga menerima paket">'
+        .'<p><a href="https://singkawangkota.go.id/berita" rel="noopener noreferrer">tautan</a></p>';
+
+    $output = (new HtmlSanitizer)->sanitize($html);
+
+    expect($output)
+        ->toContain('<h2>Rincian</h2>')
+        ->toContain('<h3>Anak judul</h3>')
+        ->toContain('<strong>Tebal</strong>')
+        ->toContain('<em>miring</em>')
+        ->toContain('<u>garis bawah</u>')
+        ->toContain('<ul><li><p>Satu</p></li><li><p>Dua</p></li></ul>')
+        ->toContain('<ol><li><p>Pertama</p></li></ol>')
+        ->toContain('<blockquote><p>Kutipan</p></blockquote>')
+        ->toContain('alt="Warga menerima paket"')
+        ->toContain('src="https://media.example.go.id/moso-public/articles/2026/12/a.webp"')
+        ->toContain('href="https://singkawangkota.go.id/berita"');
+});
+
+it('drops an image pasted into the editor from outside the public bucket', function () {
+    $output = (new HtmlSanitizer)->sanitize('<p>Teks</p><img src="https://evil.example/x.png" alt="x"><img src="data:image/png;base64,AAAA" alt="y">');
+
+    expect($output)->not->toContain('evil.example')->not->toContain('data:image');
+});

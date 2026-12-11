@@ -4,8 +4,22 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-12-11
+
+Editor isi artikel ala WordPress, tanggal terbit dan teks alternatif gambar terisi otomatis, serta perbaikan error 500 saat penyimpanan gambar gagal.
+
+### Ditambahkan
+
+- **Editor isi artikel ala WordPress** (TipTap): tebal, miring, garis bawah, judul bagian (H2/H3), daftar berpoin dan bernomor, kutipan, tautan, urungkan dan ulangi, serta sisipkan gambar langsung dari tombol di toolbar. Tab **HTML** tetap ada untuk kontrol penuh. Isinya tetap disaring `HtmlSanitizer` di server, dan gambar hanya diterima dari bucket publik sendiri. Toolbar bisa dipakai dengan keyboard (`role="toolbar"`, `aria-pressed`) dan klik mouse tidak memutus fokus dari editor. Artikel lama yang memuat elemen yang tidak dikenal editor visual (tabel, video, figure, dan sejenisnya) dibuka langsung di tab HTML dengan peringatan, supaya elemen itu tidak hilang diam-diam saat disimpan.
+- `POST /admin/articles/images` (`ArticleImageController`): unggah gambar untuk isi artikel. Diproses sama seperti gambar utama (WebP, metadata dibuang), dibatasi 30 permintaan per menit, dan memakai izin membuat artikel.
+- Form artikel: **Tanggal terbit terisi otomatis dengan waktu sekarang** (zona waktu aplikasi, dari server). Bila tidak diubah, tombol Terbitkan memakai waktu saat tombol ditekan, bukan jam saat halaman dibuka.
+- Form artikel: **Teks alternatif gambar utama terisi dari nama berkas** ("penyerahan-bantuan_RW-05.jpg" menjadi "Penyerahan bantuan RW 05"). Ketikan penulis tidak ditimpa. Nama bawaan kamera ("IMG_2026…") dibiarkan kosong karena tidak berarti bagi pembaca layar. Gambar di dalam isi artikel juga ditawari teks alternatif dari nama berkas sebelum disisipkan.
+- **Ringkasan** diberi penjelasan di form (kartu daftar berita, paragraf pembuka, deskripsi mesin pencari). Bila dikosongkan, server mengisinya dari awal isi artikel (teks polos, maks. 200 karakter, dipotong di batas kata, judul bagian dilewati).
+
 ### Diperbaiki
 
+- **Error 500 saat menerbitkan artikel dengan gambar** bila server S3 tidak menjawab (mis. `502 Bad Gateway` dari proxy atau WAF). Disk `s3` memakai `throw => true`, sehingga kegagalan `PutObject` menjadi pengecualian yang tidak ditangkap. Sekarang `SecureUploadService::storeImage` menangkapnya, mencatatnya lewat `report()`, dan menampilkan pesan di bawah kolom gambar; judul dan isi tetap di form, dan tidak ada artikel setengah jadi yang tersimpan.
+- Isi artikel yang hanya berisi markup kosong dari editor (`<p></p>`, `&nbsp;`) kini ditolak dengan pesan "Isi artikel wajib diisi."; isi yang hanya berupa gambar tetap diterima.
 - `docker/deploy/app/nginx-host.conf`: tambah `proxy_buffer_size 16k`, `proxy_buffers 8 16k`, dan `proxy_busy_buffers_size 32k`. Tanpa itu Nginx membalas `502` (`upstream sent too big header`) di halaman `/login` karena cookie sesi terenkripsi dan header keamanan melebihi penyangga bawaan; beranda tetap terbuka sehingga masalahnya baru ketahuan saat login pertama. Terbukti dengan Nginx sungguhan: `/login` 502 sebelum, 200 sesudah.
 
 ### Dokumentasi
@@ -310,7 +324,10 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.8.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.0...HEAD
+[3.11.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.10.0...v3.11.0
+[3.10.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.9.0...v3.10.0
+[3.9.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.5.0...v3.6.0
