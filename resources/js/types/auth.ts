@@ -18,6 +18,7 @@ export type AdminAbilities = {
     categories: boolean;
     pages: boolean;
     agendas: boolean;
+    media: boolean;
     ppid: boolean;
     services: boolean;
     sakip: boolean;

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useHttp } from '@inertiajs/vue3';
 import {
     Bold,
     Heading2,
     Heading3,
     ImagePlus,
+    Images,
     Italic,
     Link2,
     List,
@@ -20,14 +20,16 @@ import { Placeholder } from '@tiptap/extensions';
 import { StarterKit } from '@tiptap/starter-kit';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import ArticleImageController from '@/actions/App/Http/Controllers/Admin/ArticleImageController';
 import InputError from '@/components/InputError.vue';
+import MediaPicker from '@/components/admin/MediaPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useMediaUpload } from '@/composables/useMediaUpload';
 import { altFromFileName } from '@/lib/altText';
 import { cn } from '@/lib/utils';
+import type { MediaItem } from '@/types/media';
 
 /**
  * Editor isi artikel ala WordPress: mode Visual (tebal, miring, judul, daftar, kutipan,
@@ -171,10 +173,12 @@ function removeLink(): void {
 
 /* ---------- Gambar ---------- */
 const fileInput = ref<HTMLInputElement | null>(null);
-const upload = useHttp<{ image: File | null }, { url: string }>({
-    image: null,
-});
-const uploadError = ref('');
+const {
+    upload,
+    processing: uploading,
+    error: uploadError,
+} = useMediaUpload('articles');
+const pickerOpen = ref(false);
 const pending = ref<{ url: string; alt: string } | null>(null);
 const selectedImageAlt = ref('');
 const imageSelected = computed(() => active('image'));
@@ -190,7 +194,7 @@ function chooseImage(): void {
     fileInput.value?.click();
 }
 
-function onFile(event: Event): void {
+async function onFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
@@ -200,46 +204,22 @@ function onFile(event: Event): void {
         return;
     }
 
+    const item = await upload(file);
+
+    // Teks alternatif diisi dari nama berkas; pengguna diminta memeriksanya sebelum disisipkan.
+    if (item) {
+        pending.value = { url: item.url, alt: altFromFileName(file.name) };
+    }
+}
+
+function pickFromLibrary(item: MediaItem): void {
     uploadError.value = '';
-    upload.image = file;
-    upload
-        .post(ArticleImageController.store.url(), {
-            onSuccess: (response) => {
-                // Teks alternatif diisi dari nama berkas; pengguna diminta memeriksanya sebelum disisipkan.
-                pending.value = {
-                    url: response.url,
-                    alt: altFromFileName(file.name),
-                };
-            },
-            onHttpException: (response) => {
-                uploadError.value = firstError(response) ?? failureMessage;
-            },
-            onNetworkError: () => {
-                uploadError.value =
-                    'Koneksi terputus. Periksa jaringan lalu coba lagi.';
-            },
-        })
-        .catch(() => {
-            // Galat validasi ada di upload.errors; galat lain sudah ditangani di atas.
-        });
+    // Teks alternatif yang sudah dibuat di pustaka dipakai; bila belum ada, diturunkan dari namanya.
+    pending.value = {
+        url: item.url,
+        alt: item.alt ?? altFromFileName(item.name ?? ''),
+    };
 }
-
-const failureMessage =
-    'Gambar gagal diunggah. Coba lagi; bila terus berulang, hubungi administrator.';
-
-function firstError(response: unknown): string | null {
-    const data = (response as { data?: unknown } | null)?.data;
-    const errors = (data as { errors?: Record<string, string[]> } | undefined)
-        ?.errors;
-    const first = errors ? Object.values(errors)[0]?.[0] : undefined;
-
-    return first ?? null;
-}
-
-const uploadMessage = computed(
-    () =>
-        uploadError.value || (upload.errors.image as string | undefined) || '',
-);
 
 function insertPending(): void {
     if (!pending.value) {
@@ -429,12 +409,22 @@ const toolbarButton = (pressed: boolean) =>
                     type="button"
                     @mousedown="keepFocus"
                     :class="toolbarButton(false)"
-                    :disabled="upload.processing"
-                    aria-label="Sisipkan gambar"
-                    title="Sisipkan gambar"
+                    :disabled="uploading"
+                    aria-label="Unggah gambar"
+                    title="Unggah gambar baru"
                     @click="chooseImage"
                 >
                     <ImagePlus aria-hidden="true" class="size-4" />
+                </button>
+                <button
+                    type="button"
+                    @mousedown="keepFocus"
+                    :class="toolbarButton(false)"
+                    aria-label="Sisipkan gambar dari pustaka media"
+                    title="Sisipkan gambar dari pustaka media"
+                    @click="pickerOpen = true"
+                >
+                    <Images aria-hidden="true" class="size-4" />
                 </button>
                 <span class="mx-1 h-5 w-px bg-border" aria-hidden="true" />
                 <button
@@ -550,18 +540,18 @@ const toolbarButton = (pressed: boolean) =>
         </form>
 
         <div
-            v-if="mode === 'visual' && upload.processing"
+            v-if="mode === 'visual' && uploading"
             class="border-b bg-muted/20 px-3 py-2 text-sm text-muted-foreground"
             role="status"
         >
             Mengunggah gambar…
         </div>
         <div
-            v-if="mode === 'visual' && uploadMessage"
+            v-if="mode === 'visual' && uploadError"
             class="border-b bg-muted/20 px-3 py-2"
             role="alert"
         >
-            <InputError :message="uploadMessage" />
+            <InputError :message="uploadError" />
         </div>
 
         <div
@@ -585,9 +575,9 @@ const toolbarButton = (pressed: boolean) =>
                         @keydown.enter.prevent="insertPending"
                     />
                     <p id="rte-alt-help" class="text-xs text-muted-foreground">
-                        Diisi dari nama berkas. Ganti dengan kalimat yang
-                        menjelaskan isi gambar untuk pembaca layar; kosongkan
-                        bila gambar hanya hiasan.
+                        Diisi dari pustaka atau nama berkas. Ganti dengan
+                        kalimat yang menjelaskan isi gambar untuk pembaca layar;
+                        kosongkan bila gambar hanya hiasan.
                     </p>
                 </div>
             </div>
@@ -645,6 +635,12 @@ const toolbarButton = (pressed: boolean) =>
             :aria-labelledby="labelId"
             :aria-invalid="invalid"
             @update:model-value="emit('update:modelValue', String($event))"
+        />
+
+        <MediaPicker
+            v-model:open="pickerOpen"
+            folder="articles"
+            @select="pickFromLibrary"
         />
     </div>
 </template>

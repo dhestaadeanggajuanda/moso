@@ -7,6 +7,7 @@ import {
     ExternalLink,
     FileText,
     FolderOpen,
+    Images,
     LayoutGrid,
     ListTree,
     Newspaper,
@@ -20,6 +21,7 @@ import AgendaController from '@/actions/App/Http/Controllers/Admin/AgendaControl
 import ArticleController from '@/actions/App/Http/Controllers/Admin/ArticleController';
 import AssistantController from '@/actions/App/Http/Controllers/Admin/AssistantController';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
+import MediaController from '@/actions/App/Http/Controllers/Admin/MediaController';
 import MenuController from '@/actions/App/Http/Controllers/Admin/MenuController';
 import PageController from '@/actions/App/Http/Controllers/Admin/PageController';
 import PublicDocumentController from '@/actions/App/Http/Controllers/Admin/PublicDocumentController';
@@ -74,6 +76,10 @@ const mainNavItems = computed<NavItem[]>(() => {
                 href: AgendaController.index(),
                 icon: CalendarDays,
             },
+        ],
+        [
+            can.media,
+            { title: 'Media', href: MediaController.index(), icon: Images },
         ],
         [
             can.ppid,

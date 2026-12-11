@@ -6,6 +6,7 @@ use App\Models\Agenda;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\ESakip;
+use App\Models\Media;
 use App\Models\Menu;
 use App\Models\Page;
 use App\Models\PublicDocument;
@@ -72,6 +73,7 @@ class HandleInertiaRequests extends Middleware
                     'categories' => $user->can('viewAny', Category::class),
                     'pages' => $user->can('viewAny', Page::class),
                     'agendas' => $user->can('viewAny', Agenda::class),
+                    'media' => $user->can('viewAny', Media::class),
                     'ppid' => $user->can('viewAny', PublicDocument::class),
                     'services' => $user->can('viewAny', Service::class),
                     'sakip' => $user->can('viewAny', ESakip::class),

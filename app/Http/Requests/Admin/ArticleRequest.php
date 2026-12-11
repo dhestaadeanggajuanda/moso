@@ -44,10 +44,13 @@ class ArticleRequest extends FormRequest
                 },
             ],
             'image' => ['nullable', ...SecureUploadService::imageRules()],
+            // Gambar utama dipilih dari pustaka media alih-alih diunggah; berkas unggahan didahulukan.
+            'media_id' => ['nullable', 'integer', Rule::exists('media', 'id')],
             'remove_image' => ['boolean'],
             // Teks alternatif wajib bila artikel punya gambar (WCAG 1.1.1).
             'image_alt' => [
                 Rule::requiredIf(fn () => $this->hasFile('image')
+                    || $this->filled('media_id')
                     || ($article?->image_path && ! $this->boolean('remove_image'))),
                 'nullable',
                 'string',
@@ -74,6 +77,7 @@ class ArticleRequest extends FormRequest
             'body' => 'isi artikel',
             'excerpt' => 'ringkasan',
             'image' => 'gambar utama',
+            'media_id' => 'gambar dari pustaka',
             'image_alt' => 'teks alternatif gambar',
             'category_ids' => 'kategori',
             'published_at' => 'tanggal terbit',

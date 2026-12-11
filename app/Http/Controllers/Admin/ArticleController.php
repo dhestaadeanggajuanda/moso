@@ -17,6 +17,7 @@ use App\Models\Article;
 use App\Models\ArticleAiDraft;
 use App\Models\ArticleComment;
 use App\Models\Category;
+use App\Models\Media;
 use App\Models\User;
 use App\Services\Agentic\AgenticClient;
 use App\Services\Content\HtmlSanitizer;
@@ -159,6 +160,8 @@ class ArticleController extends Controller
 
         if ($request->hasFile('image')) {
             $article->image_path = $uploads->storeImage($request->file('image'), 'articles');
+        } elseif ($request->filled('media_id')) {
+            $article->image_path = Media::query()->findOrFail($request->integer('media_id'))->path;
         }
 
         DB::transaction(function () use ($article, $request) {
@@ -219,6 +222,8 @@ class ArticleController extends Controller
 
         if ($request->hasFile('image')) {
             $article->image_path = $uploads->storeImage($request->file('image'), 'articles');
+        } elseif ($request->filled('media_id')) {
+            $article->image_path = Media::query()->findOrFail($request->integer('media_id'))->path;
         } elseif ($request->boolean('remove_image')) {
             $article->image_path = null;
             $article->image_alt = null;

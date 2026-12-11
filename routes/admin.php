@@ -4,10 +4,10 @@ use App\Http\Controllers\Admin\AgendaController;
 use App\Http\Controllers\Admin\ArticleAiDraftController;
 use App\Http\Controllers\Admin\ArticleCommentController;
 use App\Http\Controllers\Admin\ArticleController;
-use App\Http\Controllers\Admin\ArticleImageController;
 use App\Http\Controllers\Admin\ArticleWorkflowController;
 use App\Http\Controllers\Admin\AssistantController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\PageBuilderController;
 use App\Http\Controllers\Admin\PageController;
@@ -39,10 +39,17 @@ Route::middleware(['auth', 'verified', EnsureTwoFactorForPrivilegedRoles::class]
             ->middleware('throttle:60,1,ai-draft-status')
             ->name('articles.ai-drafts.show');
 
-        // Gambar di dalam isi artikel (editor visual). Sebelum resource agar tidak tertangkap articles/{article}.
-        Route::post('articles/images', [ArticleImageController::class, 'store'])
-            ->middleware('throttle:30,1,article-images')
-            ->name('articles.images.store');
+        // Pustaka media. `picker` didaftarkan sebelum rute ber-parameter agar tidak tertangkap media/{media}.
+        Route::get('media', [MediaController::class, 'index'])->name('media.index');
+        Route::get('media/picker', [MediaController::class, 'picker'])
+            ->middleware('throttle:120,1,media-picker')
+            ->name('media.picker');
+        Route::post('media', [MediaController::class, 'store'])
+            ->middleware('throttle:30,1,media-upload')
+            ->name('media.store');
+        Route::get('media/{media}', [MediaController::class, 'show'])->name('media.show');
+        Route::put('media/{media}', [MediaController::class, 'update'])->name('media.update');
+        Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
         Route::resource('articles', ArticleController::class);
         // Alur persetujuan (Fase 5): status hanya berubah lewat endpoint ini.
