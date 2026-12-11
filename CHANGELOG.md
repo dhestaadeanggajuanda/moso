@@ -4,6 +4,10 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+### Diperbaiki
+
+- `docker/deploy/app/nginx-host.conf`: tambah `proxy_buffer_size 16k`, `proxy_buffers 8 16k`, dan `proxy_busy_buffers_size 32k`. Tanpa itu Nginx membalas `502` (`upstream sent too big header`) di halaman `/login` karena cookie sesi terenkripsi dan header keamanan melebihi penyangga bawaan; beranda tetap terbuka sehingga masalahnya baru ketahuan saat login pertama. Terbukti dengan Nginx sungguhan: `/login` 502 sebelum, 200 sesudah.
+
 ## [3.10.0] - 2026-12-10
 
 Tema publik kedua, **TemaSingkawang**, berbasis INA Digital Design System (IDDS) dengan nuansa Kota Singkawang, dan pilihan tema di Pengaturan situs. TemaModern, panel admin, dan semua blok Page Builder tidak berubah.
