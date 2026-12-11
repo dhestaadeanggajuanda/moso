@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.13.0] - 2026-12-11
+
+Pemilih pustaka media kini juga ada di form Agenda dan blok banner Page Builder.
+
+### Ditambahkan
+
+- **Agenda**: tombol "Pilih gambar dari pustaka" di samping unggah berkas. Pilihan pustaka dikirim sebagai `media_id` (berkas unggahan tetap didahulukan, dan memilih berkas membatalkan pilihan pustaka). Mengganti atau menghapus gambar agenda tidak menghapus berkas pustaka.
+- **Page Builder**: tombol "Pilih dari pustaka" di blok **Banner Utama** dan di tiap slide **Banner Bergeser**, hanya tampil bagi pemegang izin `media.upload`. Teks alternatif dari pustaka terisi bila kolomnya masih kosong (nama bawaan kamera tetap dibiarkan kosong). Unggah dari dalam pemilih memakai folder `agendas` (Agenda) atau `page-builder` (banner).
+- Respons JSON pustaka kini menyertakan `path`, yang disimpan blok Page Builder.
+
+### Diubah
+
+- `HeroBannerBlock::IMAGE_PATH_PATTERN` menerima foto dari semua folder pustaka (`media`, `articles`, `agendas`, `page-builder`; daftarnya `Media::FOLDERS`), bukan hanya `page-builder`, supaya banner bisa memakai gambar yang sudah ada. Logo (`branding`), path privat, dan path bebas tetap ditolak. Tes menjaga pola dan `Media::FOLDERS` tetap sama.
+- `POST /admin/media` menerima `folder` `agendas` dan `page-builder` selain `media` dan `articles`.
+- Gambar banner yang dipakai di halaman Page Builder ikut dihitung di daftar pemakaian, jadi tidak bisa dihapus dari menu Media selama masih dipakai.
+
 ## [3.12.0] - 2026-12-11
 
 Pustaka media: gambar yang pernah diunggah bisa dilihat, dipilih ulang, dan dikelola, tanpa mengunggah lagi.
@@ -359,7 +375,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.12.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.13.0...HEAD
+[3.13.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.1...v3.12.0
 [3.11.1]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.0...v3.11.1
 [3.11.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.10.0...v3.11.0

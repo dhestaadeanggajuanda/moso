@@ -1,13 +1,17 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { useBlockImageUpload } from '@/Builder/useBlockImageUpload';
+import MediaPicker from '@/components/admin/MediaPicker.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { altFromFileName } from '@/lib/altText';
 import { useBuilderStore } from '@/stores/builder';
 import type { HeroSlide, PageBlock } from '@/types/blocks';
+import type { MediaItem } from '@/types/media';
 
 const props = defineProps<{
     errors: Record<string, string>;
@@ -48,6 +52,35 @@ function onFileChange(event: Event, index: number): void {
         }
     });
     input.value = '';
+}
+
+// Pustaka hanya ditawarkan kepada yang boleh membukanya (izin media.upload).
+const canUseLibrary = computed(() => !!usePage().props.auth.can.media);
+const pickerOpen = ref(false);
+const pickingIndex = ref<number | null>(null);
+
+function openPicker(index: number): void {
+    pickingIndex.value = index;
+    pickerOpen.value = true;
+}
+
+function pickFromLibrary(item: MediaItem): void {
+    const slide =
+        pickingIndex.value === null
+            ? undefined
+            : block.value.props.slides[pickingIndex.value];
+
+    if (!slide) {
+        return;
+    }
+
+    slide.image_path = item.path;
+
+    // Teks alternatif dari pustaka; ketikan yang sudah ada tidak ditimpa.
+    if (!slide.image_alt?.trim()) {
+        slide.image_alt =
+            item.alt ?? (altFromFileName(item.name ?? '') || null);
+    }
 }
 
 function addSlide(): void {
@@ -137,6 +170,16 @@ function moveSlide(index: number, direction: -1 | 1): void {
                         @change="onFileChange($event, index)"
                     />
                 </label>
+                <Button
+                    v-if="canUseLibrary"
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    class="w-fit"
+                    @click="openPicker(index)"
+                >
+                    Pilih dari pustaka
+                </Button>
                 <InputError
                     :message="
                         (uploadingIndex === index
@@ -258,5 +301,12 @@ function moveSlide(index: number, direction: -1 | 1): void {
             />
             Tampilkan kolom cari layanan
         </label>
+
+        <MediaPicker
+            v-if="canUseLibrary"
+            v-model:open="pickerOpen"
+            folder="page-builder"
+            @select="pickFromLibrary"
+        />
     </div>
 </template>

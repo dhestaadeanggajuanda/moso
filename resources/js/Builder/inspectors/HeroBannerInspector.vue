@@ -1,14 +1,18 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { useBlockImageUpload } from '@/Builder/useBlockImageUpload';
+import MediaPicker from '@/components/admin/MediaPicker.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { altFromFileName } from '@/lib/altText';
 import { useBuilderStore } from '@/stores/builder';
 import type { PageBlock } from '@/types/blocks';
+import type { MediaItem } from '@/types/media';
 
 const props = defineProps<{
     errors: Record<string, string>;
@@ -51,6 +55,20 @@ function onFileChange(event: Event): void {
 
     if (fileInput.value) {
         fileInput.value.value = '';
+    }
+}
+
+// Pustaka hanya ditawarkan kepada yang boleh membukanya (izin media.upload).
+const canUseLibrary = computed(() => !!usePage().props.auth.can.media);
+const pickerOpen = ref(false);
+
+function pickFromLibrary(item: MediaItem): void {
+    block.value.props.image_path = item.path;
+
+    // Teks alternatif dari pustaka; ketikan yang sudah ada tidak ditimpa.
+    if (!block.value.props.image_alt?.trim()) {
+        block.value.props.image_alt =
+            item.alt ?? (altFromFileName(item.name ?? '') || null);
     }
 }
 
@@ -122,6 +140,15 @@ function removeImage(): void {
                     }}
                 </Button>
                 <Button
+                    v-if="canUseLibrary"
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    @click="pickerOpen = true"
+                >
+                    Pilih dari pustaka
+                </Button>
+                <Button
                     v-if="previewUrl"
                     type="button"
                     variant="ghost"
@@ -136,6 +163,12 @@ function removeImage(): void {
                 halaman disimpan.
             </p>
             <InputError :message="imageError" />
+            <MediaPicker
+                v-if="canUseLibrary"
+                v-model:open="pickerOpen"
+                folder="page-builder"
+                @select="pickFromLibrary"
+            />
         </fieldset>
 
         <div v-if="previewUrl" class="grid gap-1.5">

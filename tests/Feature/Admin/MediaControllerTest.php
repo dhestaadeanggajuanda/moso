@@ -81,6 +81,17 @@ describe('store', function () {
         expect(Media::query()->sole()->path)->toStartWith('articles/');
     });
 
+    it('files uploads from the agenda form and the page builder under their own folders', function (string $folder) {
+        $this->actingAs(userWithRole(RoleName::Editor))
+            ->postJson(route('admin.media.store'), [
+                'image' => UploadedFile::fake()->image('foto.jpg', 800, 600),
+                'folder' => $folder,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('folder', $folder)
+            ->assertJsonPath('path', Media::query()->sole()->path);
+    })->with(['agendas', 'page-builder']);
+
     it('rejects an unknown folder', function () {
         $this->actingAs(userWithRole(RoleName::Kontributor))
             ->postJson(route('admin.media.store'), [

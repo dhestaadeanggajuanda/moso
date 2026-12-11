@@ -17,9 +17,11 @@ class HeroBannerBlock extends AbstractBlock
     public const IMAGE_DIRECTORY = 'page-builder';
 
     /**
-     * Hanya path hasil SecureUploadService yang diterima, bukan path sembarang di bucket.
+     * Hanya path hasil SecureUploadService yang diterima, bukan path sembarang di bucket. Foto boleh
+     * berasal dari folder mana pun di pustaka media (daftarnya sama dengan Media::FOLDERS), karena
+     * banner bisa memilih gambar yang sudah ada, bukan hanya yang diunggah dari builder.
      */
-    public const IMAGE_PATH_PATTERN = '/^page-builder\/\d{4}\/\d{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/';
+    public const IMAGE_PATH_PATTERN = '/^(?:media|articles|agendas|page-builder)\/\d{4}\/\d{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/';
 
     public function type(): string
     {

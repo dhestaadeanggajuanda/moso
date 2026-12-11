@@ -76,6 +76,7 @@ class MediaController extends Controller
         if ($media === null) {
             return response()->json([
                 'id' => null,
+                'path' => $path,
                 'url' => Storage::disk(SecureUploadService::PUBLIC_DISK)->url($path),
                 'name' => null,
                 'alt' => null,
@@ -175,6 +176,7 @@ class MediaController extends Controller
     {
         return [
             'id' => $media->id,
+            'path' => $media->path,
             'url' => $media->url,
             'name' => $media->name,
             'alt' => $media->alt,
