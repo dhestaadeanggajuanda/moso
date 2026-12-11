@@ -2,6 +2,8 @@
 
 namespace App\Services\Storage;
 
+use App\Enums\SiteLogo;
+use App\Models\Media;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -27,6 +29,15 @@ class SecureUploadService
     public const MAX_WIDTH = 1920;
 
     public const QUALITY = 82;
+
+    /** Bucket publik: hanya gambar di sini yang masuk pustaka media. */
+    public const PUBLIC_DISK = 's3';
+
+    /**
+     * Folder yang tidak masuk pustaka: logo identitas situs bukan bahan isi artikel, dan berkas
+     * lamanya tetap dihapus saat logo diganti.
+     */
+    private const UNLISTED_FOLDERS = [SiteLogo::DIRECTORY];
 
     private ImageManager $images;
 
@@ -68,10 +79,12 @@ class SecureUploadService
         }
 
         try {
-            $encoded = $this->images->decodePath((string) $file->getRealPath())
+            $image = $this->images->decodePath((string) $file->getRealPath())
                 ->orient()
-                ->scaleDown(width: $maxWidth)
-                ->encode(new WebpEncoder(quality: self::QUALITY, strip: true));
+                ->scaleDown(width: $maxWidth);
+            $width = $image->width();
+            $height = $image->height();
+            $encoded = $image->encode(new WebpEncoder(quality: self::QUALITY, strip: true));
         } catch (Throwable $e) {
             report($e);
 
@@ -100,13 +113,55 @@ class SecureUploadService
             ]);
         }
 
+        if ($disk === self::PUBLIC_DISK && ! in_array($directory, self::UNLISTED_FOLDERS, true)) {
+            $this->addToLibrary($path, $directory, $file, strlen($encoded->toString()), $width, $height);
+        }
+
         return $path;
     }
 
+    /**
+     * Menghapus berkas hasil unggahan, kecuali yang tercatat di pustaka media: berkas itu bisa dipakai
+     * di tempat lain dan baru boleh dihapus dari halaman Media (setelah dicek pemakaiannya).
+     */
     public function delete(?string $path, string $disk = 's3'): void
     {
-        if ($path) {
-            Storage::disk($disk)->delete($path);
+        if (! $path) {
+            return;
         }
+
+        if ($disk === self::PUBLIC_DISK && Media::query()->where('path', $path)->exists()) {
+            return;
+        }
+
+        Storage::disk($disk)->delete($path);
+    }
+
+    /**
+     * Gagal mencatat tidak boleh menggagalkan unggahan yang sudah tersimpan; berkasnya tetap
+     * dipakai pemanggil dan bisa diimpor belakangan lewat `php artisan media:import`.
+     */
+    private function addToLibrary(string $path, string $folder, UploadedFile $file, int $size, int $width, int $height): void
+    {
+        rescue(fn () => Media::query()->create([
+            'path' => $path,
+            'folder' => $folder,
+            'name' => self::displayName($file->getClientOriginalName()),
+            'size' => $size,
+            'width' => $width,
+            'height' => $height,
+            'uploaded_by' => auth()->id(),
+        ]));
+    }
+
+    /**
+     * Nama berkas asli tanpa ekstensi dan karakter kontrol, untuk ditampilkan saja (bukan untuk path).
+     */
+    public static function displayName(string $fileName): ?string
+    {
+        $name = pathinfo($fileName, PATHINFO_FILENAME);
+        $name = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $name));
+
+        return $name === '' ? null : Str::limit($name, 120, '');
     }
 }

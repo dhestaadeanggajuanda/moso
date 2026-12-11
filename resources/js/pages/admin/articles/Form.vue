@@ -7,6 +7,7 @@ import AiDraftDialog from '@/Admin/AiDraft/AiDraftDialog.vue';
 import RichTextEditor from '@/Admin/Editor/RichTextEditor.vue';
 import ActionButtons from '@/Admin/Workflow/ActionButtons.vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
+import MediaPicker from '@/components/admin/MediaPicker.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import InputError from '@/components/InputError.vue';
@@ -24,6 +25,7 @@ import type {
     StatusValue,
     WorkflowAction,
 } from '@/types/admin';
+import type { MediaItem } from '@/types/media';
 
 type ArticleForm = {
     id: number;
@@ -90,6 +92,10 @@ const body = ref('');
 const imageAlt = ref('');
 const selectedCategoryIds = ref<number[]>([]);
 const imageFile = ref<File | null>(null);
+// Gambar utama yang dipilih dari pustaka media (menggantikan unggahan berkas).
+const libraryImage = ref<MediaItem | null>(null);
+const pickerOpen = ref(false);
+const imageInput = ref<HTMLInputElement | null>(null);
 const aiDraftId = ref<string | null>(null);
 const publishedAt = ref('');
 // Teks alternatif yang terisi otomatis dari nama berkas; diganti lagi bila penulis memilih berkas lain.
@@ -115,6 +121,7 @@ watch(
         imageAlt.value = props.article?.image_alt ?? '';
         selectedCategoryIds.value = [...(props.article?.category_ids ?? [])];
         imageFile.value = null;
+        libraryImage.value = null;
         aiDraftId.value = null;
         publishedAt.value =
             props.article?.published_at ?? props.defaults.published_at;
@@ -160,12 +167,37 @@ function onImageChange(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0] ?? null;
     imageFile.value = file;
 
+    // Berkas baru didahulukan server; lepas pilihan pustaka agar tampilan tidak menyesatkan.
+    if (file) {
+        libraryImage.value = null;
+    }
+
     // Isi teks alternatif dari nama berkas, tetapi jangan menimpa ketikan penulis.
     if (
         file &&
         (imageAlt.value.trim() === '' || imageAlt.value === autoImageAlt)
     ) {
         autoImageAlt = altFromFileName(file.name);
+        imageAlt.value = autoImageAlt;
+    }
+}
+
+function pickLibraryImage(item: MediaItem): void {
+    if (item.id === null) {
+        return;
+    }
+
+    libraryImage.value = item;
+    removeImage.value = false;
+    imageFile.value = null;
+
+    if (imageInput.value) {
+        imageInput.value.value = '';
+    }
+
+    // Teks alternatif dari pustaka; bila belum ada, dari nama gambar. Ketikan penulis tidak ditimpa.
+    if (imageAlt.value.trim() === '' || imageAlt.value === autoImageAlt) {
+        autoImageAlt = item.alt ?? altFromFileName(item.name ?? '');
         imageAlt.value = autoImageAlt;
     }
 }
@@ -379,13 +411,41 @@ function applyAiDraft(application: AiDraftApplication): void {
                 <div class="grid gap-1.5">
                     <Label for="image">Gambar utama</Label>
                     <img
-                        v-if="article?.image_url && !removeImage"
+                        v-if="libraryImage"
+                        :src="libraryImage.url"
+                        alt=""
+                        class="aspect-video w-full rounded-md border object-cover"
+                    />
+                    <img
+                        v-else-if="article?.image_url && !removeImage"
                         :src="article.image_url"
                         :alt="article.image_alt ?? ''"
                         class="aspect-video w-full rounded-md border object-cover"
                     />
                     <input
+                        v-if="libraryImage"
+                        type="hidden"
+                        name="media_id"
+                        :value="libraryImage.id ?? ''"
+                    />
+                    <p
+                        v-if="libraryImage"
+                        class="text-xs text-muted-foreground"
+                    >
+                        Dari pustaka media:
+                        {{ libraryImage.name ?? 'gambar tanpa nama' }}.
+                        Tersimpan saat artikel disimpan.
+                        <button
+                            type="button"
+                            class="underline underline-offset-2"
+                            @click="libraryImage = null"
+                        >
+                            Batalkan pilihan
+                        </button>
+                    </p>
+                    <input
                         id="image"
+                        ref="imageInput"
                         name="image"
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -406,8 +466,19 @@ function applyAiDraft(application: AiDraftApplication): void {
                         {{ progress.percentage }}%
                     </progress>
                     <InputError :message="errors.image" />
+                    <InputError :message="errors.media_id" />
+                    <div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            @click="pickerOpen = true"
+                        >
+                            Pilih gambar utama dari pustaka
+                        </Button>
+                    </div>
                     <label
-                        v-if="article?.image_url"
+                        v-if="article?.image_url && !libraryImage"
                         class="flex items-center gap-2 text-sm"
                     >
                         <input
@@ -496,5 +567,11 @@ function applyAiDraft(application: AiDraftApplication): void {
                 </div>
             </aside>
         </Form>
+
+        <MediaPicker
+            v-model:open="pickerOpen"
+            folder="articles"
+            @select="pickLibraryImage"
+        />
     </div>
 </template>

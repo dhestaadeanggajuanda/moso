@@ -279,6 +279,12 @@ sh docker/deploy/app/instance.sh <slug> exec app php artisan db:seed --class=Rol
 
 Seeder ini hanya menyelaraskan role dan permission bawaan; akun, peran yang sudah diberikan, dan konten tidak berubah.
 
+Bila CHANGELOG menyebut pustaka media (3.12.0), jalankan juga sekali per instance agar gambar yang diunggah sebelum fitur itu ada ikut tampil di menu Media (aman diulang; `--dry-run` hanya menghitung):
+
+```bash
+sh docker/deploy/app/instance.sh <slug> exec app php artisan media:import
+```
+
 Image baru dibangun, migrasi berjalan saat `app` start, dan worker Octane memuat kode baru karena container dibuat ulang. Setelah mengubah `.env`, cukup `up -d` (tanpa `--build`) agar container dibuat ulang dengan nilai baru.
 
 Untuk rollback, beri tag image sebelum memperbarui (`MOSO_APP_IMAGE` dan `MOSO_SSR_IMAGE` di `.env`), lalu kembalikan tag-nya. Migrasi yang sudah berjalan tidak ikut dibatalkan.

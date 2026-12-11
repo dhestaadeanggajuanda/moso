@@ -4,6 +4,32 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-11
+
+Pustaka media: gambar yang pernah diunggah bisa dilihat, dipilih ulang, dan dikelola, tanpa mengunggah lagi.
+
+### Ditambahkan
+
+- **Menu Media (Pustaka media)** di panel admin: kotak gambar dengan pencarian (nama, teks alternatif) dan saringan jenis (Artikel, Agenda, Banner halaman, Unggahan pustaka), unggah beberapa gambar sekaligus, serta panel rincian untuk mengubah nama dan **teks alternatif**, menyalin alamat gambar, dan melihat **di mana gambar dipakai** (artikel termasuk yang sudah dihapus lunak, agenda, halaman Page Builder). Gambar yang masih dipakai **tidak bisa dihapus** dan pesan galatnya menyebut tempat pemakaiannya; yang tidak dipakai dihapus dari pustaka dan dari bucket.
+- **Pemilih pustaka** (`MediaPicker`) di editor artikel (tombol "Sisipkan gambar dari pustaka media" di toolbar) dan di **Gambar utama** artikel ("Pilih gambar utama dari pustaka"). Teks alternatif yang sudah ditulis di pustaka ikut terisi; bila belum ada, diturunkan dari nama gambar. Unggah dari dalam pemilih langsung memilih gambar barunya.
+- Setiap gambar publik yang diunggah lewat `SecureUploadService` (artikel, agenda, banner halaman, pustaka) otomatis tercatat di tabel baru `media` (path, folder, nama asli, ukuran, dimensi, pengunggah). Logo situs sengaja tidak dicatat. Kegagalan mencatat tidak menggagalkan unggahan.
+- Izin baru `media.manage` (Editor dan Approver; Super Admin lewat `Gate::before`): mengubah dan menghapus gambar milik siapa pun. Izin `media.upload` yang sudah ada (Approver, Editor, Penulis, Kontributor) kini dipakai untuk melihat pustaka, mengunggah, dan mengubah atau menghapus **unggahan sendiri**. Isi pustaka (nama, gambar) terlihat oleh semua pemegang `media.upload`, karena bucketnya memang publik; judul artikel orang lain di daftar pemakaian disembunyikan dari yang tidak berhak menyuntingnya.
+- Perintah `php artisan media:import [--dry-run]` mencatat gambar lama di bucket (folder `articles`, `agendas`, `page-builder`, `media`) ke pustaka. Aman dijalankan berulang dan tidak menggandakan catatan. Butuh izin `s3:ListBucket` yang sudah ada di kebijakan pengguna aplikasi.
+
+### Diubah
+
+- `POST /admin/articles/images` (`ArticleImageController`) diganti `POST /admin/media` dengan `folder=articles`; editor artikel memakai rute baru. Batasnya sama (30 unggahan per menit).
+- **Mengganti gambar tidak lagi menghapus berkas lama dari bucket bila gambar itu tercatat di pustaka** (mis. mengganti gambar utama artikel atau gambar agenda), karena berkasnya mungkin dipakai di tempat lain. Berkas yang tidak tercatat (logo, berkas lama sebelum impor) tetap dihapus seperti sebelumnya. Bersihkan lewat menu Media.
+
+### Saat memperbarui
+
+Migrasi berjalan otomatis. Jalankan seeder peran sekali per instance agar `media.manage` terpasang, lalu impor gambar lama:
+
+```bash
+docker compose exec app php artisan db:seed --class=RolesAndPermissionsSeeder --force
+docker compose exec app php artisan media:import
+```
+
 ## [3.11.1] - 2026-12-11
 
 Perbaikan tampilan halaman publik sesudah logout dan penjelasan kewajiban 2FA untuk Super Admin dan Approver.
@@ -333,7 +359,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.1...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.12.0...HEAD
+[3.12.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.1...v3.12.0
 [3.11.1]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.0...v3.11.1
 [3.11.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.10.0...v3.11.0
 [3.10.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.9.0...v3.10.0

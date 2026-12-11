@@ -2,19 +2,19 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Models\Article;
+use App\Models\Media;
 use App\Services\Storage\SecureUploadService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Gambar yang disisipkan ke dalam isi artikel lewat editor.
+ * Satu gambar untuk pustaka media (dari halaman Media, editor artikel, atau jendela pemilih).
  */
-class StoreArticleImageRequest extends FormRequest
+class StoreMediaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('create', Article::class) ?? false;
+        return $this->user()?->can('create', Media::class) ?? false;
     }
 
     /**
@@ -24,6 +24,7 @@ class StoreArticleImageRequest extends FormRequest
     {
         return [
             'image' => ['required', ...SecureUploadService::imageRules()],
+            'folder' => ['nullable', 'string', 'in:media,articles'],
         ];
     }
 

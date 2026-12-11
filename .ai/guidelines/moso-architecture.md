@@ -49,7 +49,7 @@ CMS portal berita untuk dinas di Kota Singkawang, dengan Pluggable Themes, Drag 
 
 - Unggahan publik ke disk `s3`. File privat ke disk `s3_private`, diakses lewat `temporaryUrl()`.
 - Jangan pernah memakai ACL per objek (`visibility` public / `setVisibility`), karena Garage tidak mendukungnya. Lihat `docs/STORAGE-S3.md`.
-- Unggahan gambar wajib lewat `App\Services\Storage\SecureUploadService`.
+- Unggahan gambar wajib lewat `App\Services\Storage\SecureUploadService`. Gambar di disk `s3` otomatis tercatat di pustaka media (tabel `media`, kecuali logo); `SecureUploadService::delete()` tidak menghapus berkas yang tercatat di sana. Berkas pustaka hanya dihapus dari menu Media setelah `MediaUsage` memastikan tidak dipakai. Tempat baru yang menyimpan path gambar publik harus ditambahkan ke `MediaUsage`.
 - Dokumen PDF (PPID, E-SAKIP) wajib lewat `App\Services\Storage\SecureDocumentService`: selalu ke `s3_private`, lalu disajikan lewat route `documents.*` (publik, hanya bila terbit) atau aksi `file` di admin (dicek Policy). Jangan pernah mengirim path storage ke API atau frontend.
 
 ## Modul kepatuhan dan API publik

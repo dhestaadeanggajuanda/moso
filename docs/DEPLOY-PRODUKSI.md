@@ -534,6 +534,12 @@ OPD yang belum di-`up -d` masih menjalankan versi lama sampai container-nya dibu
 docker compose exec app php artisan db:seed --class=RolesAndPermissionsSeeder --force
 ```
 
+Bila CHANGELOG menyebut pustaka media (3.12.0), jalankan juga sekali per OPD agar foto yang diunggah sebelum fitur itu ada ikut tampil di menu Media (aman diulang; `--dry-run` hanya menghitung):
+
+```bash
+docker compose exec app php artisan media:import
+```
+
 Isi website (halaman, artikel, menu, pengaturan di database, dan foto di S3) tidak berubah saat memperbarui. Yang berubah hanya kode dan tampilan tema.
 
 Rollback: isi `MOSO_APP_IMAGE=moso-app:sebelum-<tanggal>` dan `MOSO_SSR_IMAGE=moso-ssr:sebelum-<tanggal>` di `.env` OPD, lalu `docker compose up -d`. Migrasi yang sudah berjalan tidak ikut dibatalkan, jadi untuk pembaruan yang mengubah skema, cadangkan database dulu.

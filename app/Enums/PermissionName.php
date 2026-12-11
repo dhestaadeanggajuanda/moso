@@ -21,7 +21,10 @@ enum PermissionName: string
     case CategoriesManage = 'categories.manage';
     case PagesManage = 'pages.manage';
     case AgendasManage = 'agendas.manage';
+    /** Melihat pustaka media, mengunggah gambar, dan mengubah atau menghapus unggahan sendiri. */
     case MediaUpload = 'media.upload';
+    /** Mengubah dan menghapus gambar milik siapa pun di pustaka media. */
+    case MediaManage = 'media.manage';
 
     case PpidManage = 'ppid.manage';
     case ServicesManage = 'services.manage';
@@ -47,6 +50,7 @@ enum PermissionName: string
             self::PagesManage,
             self::AgendasManage,
             self::MediaUpload,
+            self::MediaManage,
             self::PpidManage,
             self::ServicesManage,
             self::SakipManage,
