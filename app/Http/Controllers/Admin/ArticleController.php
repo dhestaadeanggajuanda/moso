@@ -23,6 +23,7 @@ use App\Services\Agentic\AgenticClient;
 use App\Services\Content\HtmlSanitizer;
 use App\Services\Storage\SecureUploadService;
 use App\Services\Workflow\ArticleWorkflow;
+use App\Services\Workflow\ReviewQueue;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +39,7 @@ use Inertia\Response;
 
 class ArticleController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, ReviewQueue $queue): Response
     {
         Gate::authorize('viewAny', Article::class);
 
@@ -80,7 +81,7 @@ class ArticleController extends Controller
             'filters' => (object) $filters,
             'statuses' => ArticleStatus::options(),
             'can' => ['create' => $user->can('create', Article::class)],
-            'queue' => $this->reviewQueue($user),
+            'queue' => $queue->for($user),
         ]);
     }
 
@@ -376,25 +377,6 @@ class ArticleController extends Controller
         return [
             'enabled' => $agentic->enabled(),
             'kinds' => AiDraftKind::options(),
-        ];
-    }
-
-    /**
-     * Jumlah artikel yang menunggu tindakan pengguna ini (null bila bukan tugasnya).
-     *
-     * @return array{submitted: int|null, ready_to_publish: int|null}
-     */
-    private function reviewQueue(User $user): array
-    {
-        $count = fn (ArticleStatus $status): int => Article::query()->where('status', $status)->count();
-
-        return [
-            'submitted' => $user->can(PermissionName::ArticlesReview) || $user->can(PermissionName::ArticlesPublish)
-                ? $count(ArticleStatus::Submitted)
-                : null,
-            'ready_to_publish' => $user->can(PermissionName::ArticlesPublish)
-                ? $count(ArticleStatus::ReadyToPublish)
-                : null,
         ];
     }
 
