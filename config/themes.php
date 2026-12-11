@@ -29,6 +29,7 @@ return [
     'fonts' => [
         'TemaModern' => ['jakarta'],
         'TemaSingkawang' => ['jakarta'],
+        'TemaLangit' => ['jakarta'],
     ],
 
     /*
@@ -42,6 +43,10 @@ return [
         'TemaSingkawang' => [
             'label' => 'Singkawang',
             'description' => 'Berbasis INA Digital Design System dengan nuansa Kota Singkawang: pesisir, perbukitan, dan lampion.',
+        ],
+        'TemaLangit' => [
+            'label' => 'Langit',
+            'description' => 'Biru langit yang cerah dengan aksen kuning, ikon di setiap bagian, dan animasi halus. Ringan dan ramah dibaca.',
         ],
     ],
 
