@@ -23,6 +23,7 @@ it('shows a published article with its author', function () {
             ->where('article.title', 'Penyaluran Bantuan Sosial Tahap II')
             ->where('article.body', '<p>Isi berita.</p>')
             ->where('article.author', $article->author->name)
+            ->where('article.url', route('site.articles.show', $article))
             ->where('theme', 'TemaModern'));
 });
 

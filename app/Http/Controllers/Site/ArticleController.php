@@ -83,6 +83,8 @@ class ArticleController extends Controller
             'article' => [
                 'title' => $article->title,
                 'slug' => $article->slug,
+                // Alamat lengkap untuk tombol bagikan dan tag og:url/canonical.
+                'url' => route('site.articles.show', $article),
                 'excerpt' => $article->excerpt,
                 // Sudah disanitasi saat disimpan (HtmlSanitizer), aman untuk v-html.
                 'body' => $article->body,
