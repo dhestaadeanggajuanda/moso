@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AgendaRequest;
 use App\Models\Agenda;
+use App\Models\Media;
 use App\Services\Storage\SecureUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -42,11 +43,13 @@ class AgendaController extends Controller
 
     public function store(AgendaRequest $request, SecureUploadService $uploads): RedirectResponse
     {
-        $agenda = new Agenda($request->safe()->except(['image', 'remove_image']));
+        $agenda = new Agenda($request->safe()->except(['image', 'media_id', 'remove_image']));
         $agenda->created_by = $request->user()?->id;
 
         if ($request->hasFile('image')) {
             $agenda->image_path = $uploads->storeImage($request->file('image'), 'agendas');
+        } elseif ($request->filled('media_id')) {
+            $agenda->image_path = Media::query()->findOrFail($request->integer('media_id'))->path;
         }
 
         $agenda->save();
@@ -73,12 +76,14 @@ class AgendaController extends Controller
 
     public function update(AgendaRequest $request, Agenda $agenda, SecureUploadService $uploads): RedirectResponse
     {
-        $agenda->fill($request->safe()->except(['image', 'remove_image']));
+        $agenda->fill($request->safe()->except(['image', 'media_id', 'remove_image']));
 
         $oldImage = $agenda->image_path;
 
         if ($request->hasFile('image')) {
             $agenda->image_path = $uploads->storeImage($request->file('image'), 'agendas');
+        } elseif ($request->filled('media_id')) {
+            $agenda->image_path = Media::query()->findOrFail($request->integer('media_id'))->path;
         } elseif ($request->boolean('remove_image')) {
             $agenda->image_path = null;
         }

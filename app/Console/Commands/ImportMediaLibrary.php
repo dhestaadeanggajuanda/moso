@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Media;
-use App\Services\PageBuilder\Blocks\HeroBannerBlock;
 use App\Services\Storage\SecureUploadService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Attributes\Description;
@@ -18,18 +17,13 @@ use Throwable;
 #[Description('Catat gambar lama di bucket publik (unggahan sebelum pustaka media ada) ke pustaka media')]
 class ImportMediaLibrary extends Command
 {
-    /**
-     * Folder di bucket publik yang dibuat SecureUploadService.
-     */
-    private const FOLDERS = ['articles', 'agendas', HeroBannerBlock::IMAGE_DIRECTORY, 'media'];
-
     public function handle(): int
     {
         $disk = Storage::disk(SecureUploadService::PUBLIC_DISK);
         $known = Media::query()->pluck('path')->flip();
         $added = 0;
 
-        foreach (self::FOLDERS as $folder) {
+        foreach (Media::FOLDERS as $folder) {
             try {
                 $files = $disk->getDriver()->listContents($folder, true);
 

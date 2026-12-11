@@ -1,7 +1,7 @@
 import { useHttp } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import MediaController from '@/actions/App/Http/Controllers/Admin/MediaController';
-import type { MediaItem } from '@/types/media';
+import type { MediaFolder, MediaItem } from '@/types/media';
 
 const failureMessage =
     'Gambar gagal diunggah. Coba lagi; bila terus berulang, hubungi administrator.';
@@ -16,9 +16,9 @@ function firstError(response: unknown): string | null {
 
 /**
  * Unggah satu gambar ke pustaka media. `folder` menentukan folder di bucket
- * ("media" untuk halaman Media, "articles" untuk gambar di dalam artikel).
+ * ("media" untuk halaman Media, "articles" untuk gambar di dalam artikel, dst.).
  */
-export function useMediaUpload(folder: 'media' | 'articles' = 'media') {
+export function useMediaUpload(folder: MediaFolder = 'media') {
     const http = useHttp<{ image: File | null; folder: string }, MediaItem>({
         image: null,
         folder,

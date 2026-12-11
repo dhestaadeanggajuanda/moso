@@ -6,6 +6,7 @@ use App\Models\Media;
 use App\Services\Storage\SecureUploadService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Satu gambar untuk pustaka media (dari halaman Media, editor artikel, atau jendela pemilih).
@@ -24,7 +25,7 @@ class StoreMediaRequest extends FormRequest
     {
         return [
             'image' => ['required', ...SecureUploadService::imageRules()],
-            'folder' => ['nullable', 'string', 'in:media,articles'],
+            'folder' => ['nullable', 'string', Rule::in(Media::FOLDERS)],
         ];
     }
 

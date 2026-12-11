@@ -35,6 +35,8 @@ class AgendaRequest extends FormRequest
             'end_at' => ['nullable', 'date', 'after_or_equal:start_at'],
             'organizer' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', ...SecureUploadService::imageRules()],
+            // Gambar dipilih dari pustaka media alih-alih diunggah; berkas unggahan didahulukan.
+            'media_id' => ['nullable', 'integer', Rule::exists('media', 'id')],
             'remove_image' => ['boolean'],
             'is_published' => ['boolean'],
         ];
@@ -53,6 +55,7 @@ class AgendaRequest extends FormRequest
             'end_at' => 'waktu selesai',
             'organizer' => 'penyelenggara',
             'image' => 'gambar',
+            'media_id' => 'gambar dari pustaka',
         ];
     }
 

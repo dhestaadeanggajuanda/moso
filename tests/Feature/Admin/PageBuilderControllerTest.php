@@ -2,6 +2,7 @@
 
 use App\Enums\RoleName;
 use App\Models\Category;
+use App\Models\Media;
 use App\Models\Page;
 use App\Services\PageBuilder\Blocks\HeroBannerBlock;
 use Illuminate\Http\UploadedFile;
@@ -319,4 +320,32 @@ it('rejects unsafe slide links, too many slides, and an out-of-range interval', 
         ]);
 
     expect($page->fresh()->content_blocks)->toBe([]);
+});
+
+it('saves a banner and slides that use images picked from the media library, and protects those images from deletion', function () {
+    Storage::fake('s3');
+    $page = Page::factory()->create();
+    $editor = userWithRole(RoleName::Editor);
+    $fromArticle = Media::factory()->create(['path' => 'articles/2026/12/0b9f2c4e-3c1d-4f7a-9a51-2f6c3b8d7e10.webp']);
+    $fromAgenda = Media::factory()->create(['folder' => 'agendas', 'path' => 'agendas/2026/12/1c8a3d5f-4d2e-4a8b-8b62-3a7d4c9e8f21.webp']);
+    Storage::disk('s3')->put($fromArticle->path, 'a');
+    Storage::disk('s3')->put($fromAgenda->path, 'b');
+    $slide = ['heading' => 'Slide', 'subheading' => null, 'cta_label' => null, 'cta_url' => null, 'image_path' => $fromAgenda->path, 'image_alt' => 'Apel pagi'];
+
+    $this->actingAs($editor)
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [
+            block('HeroBanner', ['heading' => 'Halo', 'variant' => 'primary', 'show_search' => true, 'image_path' => $fromArticle->path, 'image_alt' => 'Warga']),
+            block('HeroSlider', ['slides' => [$slide], 'autoplay' => false, 'interval' => 7, 'show_search' => false]),
+        ]])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $paths = collect($page->fresh()->content_blocks)->flatMap(fn (array $b) => [$b['props']['image_path'] ?? null, $b['props']['slides'][0]['image_path'] ?? null])->filter()->values()->all();
+
+    expect($paths)->toEqualCanonicalizing([$fromArticle->path, $fromAgenda->path]);
+
+    foreach ([$fromArticle, $fromAgenda] as $media) {
+        $this->actingAs($editor)->delete(route('admin.media.destroy', $media))->assertSessionHasErrors('media');
+        Storage::disk('s3')->assertExists($media->path);
+    }
 });

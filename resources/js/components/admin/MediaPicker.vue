@@ -16,7 +16,7 @@ import { useMediaUpload } from '@/composables/useMediaUpload';
 import { formatDate } from '@/lib/format';
 import { fetchMedia } from '@/lib/mediaApi';
 import type { Paginated } from '@/types/admin';
-import type { MediaItem } from '@/types/media';
+import type { MediaFolder, MediaItem } from '@/types/media';
 
 /**
  * Jendela pemilih gambar dari pustaka media, dengan unggah langsung. Memilih (atau mengunggah)
@@ -25,7 +25,7 @@ import type { MediaItem } from '@/types/media';
 const props = withDefaults(
     defineProps<{
         /** Folder tujuan unggahan dari jendela ini. */
-        folder?: 'media' | 'articles';
+        folder?: MediaFolder;
     }>(),
     { folder: 'media' },
 );

@@ -2,12 +2,14 @@
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AgendaController from '@/actions/App/Http/Controllers/Admin/AgendaController';
+import MediaPicker from '@/components/admin/MediaPicker.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import type { MediaItem } from '@/types/media';
 
 const props = defineProps<{
     agenda: {
@@ -37,6 +39,31 @@ const formAction = computed(() =>
         : AgendaController.store.form(),
 );
 const removeImage = ref(false);
+
+// Gambar yang dipilih dari pustaka media menggantikan unggahan berkas.
+const libraryImage = ref<MediaItem | null>(null);
+const pickerOpen = ref(false);
+const imageInput = ref<HTMLInputElement | null>(null);
+
+function pickLibraryImage(item: MediaItem): void {
+    if (item.id === null) {
+        return;
+    }
+
+    libraryImage.value = item;
+    removeImage.value = false;
+
+    if (imageInput.value) {
+        imageInput.value.value = '';
+    }
+}
+
+function onImageChange(event: Event): void {
+    // Berkas baru didahulukan server; lepas pilihan pustaka agar tampilan tidak menyesatkan.
+    if ((event.target as HTMLInputElement).files?.length) {
+        libraryImage.value = null;
+    }
+}
 </script>
 
 <template>
@@ -124,21 +151,58 @@ const removeImage = ref(false);
             <div class="grid gap-1.5">
                 <Label for="image">Gambar (opsional)</Label>
                 <img
-                    v-if="agenda?.image_url && !removeImage"
+                    v-if="libraryImage"
+                    :src="libraryImage.url"
+                    alt=""
+                    class="aspect-video w-full max-w-sm rounded-md border object-cover"
+                />
+                <img
+                    v-else-if="agenda?.image_url && !removeImage"
                     :src="agenda.image_url"
                     alt=""
                     class="aspect-video w-full max-w-sm rounded-md border object-cover"
                 />
                 <input
+                    v-if="libraryImage"
+                    type="hidden"
+                    name="media_id"
+                    :value="libraryImage.id ?? ''"
+                />
+                <p v-if="libraryImage" class="text-xs text-muted-foreground">
+                    Dari pustaka media:
+                    {{ libraryImage.name ?? 'gambar tanpa nama' }}. Tersimpan
+                    saat agenda disimpan.
+                    <button
+                        type="button"
+                        class="underline underline-offset-2"
+                        @click="libraryImage = null"
+                    >
+                        Batalkan pilihan
+                    </button>
+                </p>
+                <input
                     id="image"
+                    ref="imageInput"
                     name="image"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     class="text-sm file:mr-3 file:rounded-md file:border file:bg-transparent file:px-3 file:py-1.5 file:text-sm"
+                    @change="onImageChange"
                 />
                 <InputError :message="errors.image" />
+                <InputError :message="errors.media_id" />
+                <div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        @click="pickerOpen = true"
+                    >
+                        Pilih gambar dari pustaka
+                    </Button>
+                </div>
                 <label
-                    v-if="agenda?.image_url"
+                    v-if="agenda?.image_url && !libraryImage"
                     class="flex items-center gap-2 text-sm"
                 >
                     <input
@@ -172,5 +236,11 @@ const removeImage = ref(false);
                 </Button>
             </div>
         </Form>
+
+        <MediaPicker
+            v-model:open="pickerOpen"
+            folder="agendas"
+            @select="pickLibraryImage"
+        />
     </div>
 </template>

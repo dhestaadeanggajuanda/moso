@@ -36,6 +36,12 @@ class Media extends Model
     /** @use HasFactory<MediaFactory> */
     use HasFactory;
 
+    /**
+     * Folder bucket publik yang dicatat pustaka (logo di `branding` sengaja tidak). Dipakai pula
+     * oleh polanya di HeroBannerBlock::IMAGE_PATH_PATTERN; tesnya menjaga keduanya tetap sama.
+     */
+    public const FOLDERS = ['media', 'articles', 'agendas', 'page-builder'];
+
     protected $table = 'media';
 
     /**
