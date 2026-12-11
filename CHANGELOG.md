@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-12
+
+Dashboard admin yang berisi ringkasan kerja, menggantikan halaman kerangka kosong bawaan starter kit.
+
+### Ditambahkan
+
+- **Dashboard** (`DashboardController`): kartu ringkasan yang menyesuaikan peran, dan tiap kartu hanya dihitung bila pengguna berhak melihatnya (sama dengan menu sidebar). Berisi: **Menunggu review** (Editor, Approver), **Siap terbit** (Approver), **Perlu revisi** (penulis melihat artikelnya sendiri; Editor bila ada), **Artikel terbit**, **jumlah Layanan** (total dan yang tampil di situs), **Agenda mendatang**, dan **Gambar di pustaka** beserta jumlah yang belum punya teks alternatif. Tiap kartu menaut ke daftar yang sudah tersaring.
+- Daftar **artikel terbaru** (lima teratas) dengan jumlah per status yang menaut ke daftar tersaring, dan **agenda terdekat**. Kontributor dan Penulis hanya melihat artikelnya sendiri, sama seperti daftar Artikel.
+- Tombol pintasan **Tulis artikel**, **Tambah agenda**, **Unggah gambar**, dan **Lihat situs** sesuai hak pengguna.
+- Peringatan **aktifkan 2FA** dengan tautan ke pengaturan Keamanan bagi Super Admin dan Approver yang belum mengaktifkannya (halaman ini tidak termasuk yang dialihkan paksa).
+- `ReviewQueue`: perhitungan antrean review/terbit dipindah dari `Admin\ArticleController` ke layanan bersama, dipakai daftar Artikel dan Dashboard.
+
+### Dihapus
+
+- Komponen `PlaceholderPattern` bawaan starter kit yang tidak dipakai lagi.
+
 ## [3.13.0] - 2026-12-11
 
 Pemilih pustaka media kini juga ada di form Agenda dan blok banner Page Builder.
@@ -375,7 +391,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.13.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.14.0...HEAD
+[3.14.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.13.0...v3.14.0
 [3.13.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.12.0...v3.13.0
 [3.12.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.1...v3.12.0
 [3.11.1]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.0...v3.11.1

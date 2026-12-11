@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\Site\ArticleController;
 use App\Http\Controllers\Site\DocumentDownloadController;
@@ -31,7 +32,7 @@ Route::middleware(['guest', 'throttle:sso'])->prefix('auth/sso')->name('sso.')->
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
 
 require __DIR__.'/settings.php';
