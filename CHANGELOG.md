@@ -4,6 +4,15 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.11.1] - 2026-12-11
+
+Perbaikan tampilan halaman publik sesudah logout dan penjelasan kewajiban 2FA untuk Super Admin dan Approver.
+
+### Diperbaiki
+
+- **Halaman publik tampil tanpa gaya tema** (kartu berbingkai hitam polos, tautan "Lewati ke konten utama" terlihat di pojok kiri atas) setelah logout atau setelah menekan logo di halaman login. Kunjungan Inertia hanya mengganti isi halaman, bukan `<head>`, padahal panel admin dan halaman auth memuat `app.css` sedangkan situs publik memuat CSS tema. Klien kini mengirim `X-Moso-Styles` (kelompok CSS halaman yang tampil) dan middleware `ReloadWhenStylesheetsDiffer` menjawab dengan muat ulang penuh (`409` + `X-Inertia-Location`) bila halaman tujuan memakai kelompok lain, termasuk antartema berbeda. Terbukti di peramban: sebelum perbaikan hanya `app-*.css` yang termuat, sesudahnya `theme-*.css` ikut.
+- **Pengguna baru bertipe Super Admin atau Approver "terjebak" di halaman Keamanan** tanpa penjelasan. Penyebabnya kewajiban 2FA untuk kedua peran itu, bukan kata sandi, tetapi pesan `two-factor-required` tidak pernah ditampilkan dan hilang setelah mengganti kata sandi. Halaman Keamanan sekarang menampilkan penjelasan berbahasa Indonesia dengan langkah mengaktifkan 2FA selama 2FA belum dikonfirmasi (dihitung dari status pengguna, bukan dari flash), dan menyebut bahwa mengganti kata sandi tidak diperlukan.
+
 ## [3.11.0] - 2026-12-11
 
 Editor isi artikel ala WordPress, tanggal terbit dan teks alternatif gambar terisi otomatis, serta perbaikan error 500 saat penyimpanan gambar gagal.
@@ -324,7 +333,8 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.0...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.1...HEAD
+[3.11.1]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.11.0...v3.11.1
 [3.11.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.10.0...v3.11.0
 [3.10.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.9.0...v3.10.0
 [3.9.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.8.0...v3.9.0

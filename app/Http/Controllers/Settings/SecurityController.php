@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureTwoFactorForPrivilegedRoles;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use Illuminate\Http\RedirectResponse;
@@ -38,6 +39,10 @@ class SecurityController extends Controller
                     ->all()
                 : [],
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            // Peran Super Admin dan Approver wajib 2FA; tanpa penjelasan, pengguna baru mengira
+            // harus mengganti kata sandi dan terus kembali ke halaman ini.
+            'twoFactorRequired' => EnsureTwoFactorForPrivilegedRoles::mustEnableTwoFactor($request),
+            'twoFactorRoles' => config('security.two_factor.roles'),
         ];
 
         if (Features::canManageTwoFactorAuthentication()) {

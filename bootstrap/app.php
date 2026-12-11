@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ReloadWhenStylesheetsDiffer;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\TrustedHosts;
 use Illuminate\Foundation\Application;
@@ -32,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AuthenticateSession::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
+            // Pindah antara panel admin dan situs publik (atau antartema) butuh muat ulang penuh agar CSS-nya ikut.
+            ReloadWhenStylesheetsDiffer::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })

@@ -23,19 +23,26 @@ class EnsureTwoFactorForPrivilegedRoles
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
-
-        if (
-            config('security.two_factor.enforce')
-            && $user instanceof User
-            && $user->hasAnyRole(config('security.two_factor.roles'))
-            && $user->two_factor_confirmed_at === null
-            && $request->session()->get('sso.mfa') !== true
-        ) {
+        if (self::mustEnableTwoFactor($request)) {
             return redirect()->route('security.edit')
                 ->with('status', 'two-factor-required');
         }
 
         return $next($request);
+    }
+
+    /**
+     * Pengguna ini masih wajib mengaktifkan 2FA sebelum boleh memakai panel admin.
+     * Dipakai juga halaman Keamanan untuk menjelaskan mengapa pengguna diarahkan ke sana.
+     */
+    public static function mustEnableTwoFactor(Request $request): bool
+    {
+        $user = $request->user();
+
+        return config('security.two_factor.enforce')
+            && $user instanceof User
+            && $user->hasAnyRole(config('security.two_factor.roles'))
+            && $user->two_factor_confirmed_at === null
+            && $request->session()->get('sso.mfa') !== true;
     }
 }
