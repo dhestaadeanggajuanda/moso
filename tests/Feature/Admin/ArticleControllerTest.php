@@ -6,6 +6,8 @@ use App\Enums\RoleName;
 use App\Models\Article;
 use App\Models\ArticleComment;
 use App\Models\Category;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -82,6 +84,49 @@ describe('store', function () {
         $this->actingAs(userWithRole(RoleName::Kontributor))
             ->post(route('admin.articles.store'), [])
             ->assertInvalid(['title', 'body']);
+
+        expect(Article::query()->count())->toBe(0);
+    });
+
+    it('rejects a body that only has empty markup from the visual editor', function (string $body) {
+        $this->actingAs(userWithRole(RoleName::Kontributor))
+            ->post(route('admin.articles.store'), ['title' => 'Kosong', 'body' => $body])
+            ->assertInvalid(['body' => 'Isi artikel wajib diisi.']);
+
+        expect(Article::query()->count())->toBe(0);
+    })->with([
+        'empty paragraph' => ['<p></p>'],
+        'only spaces and nbsp' => ["<p>&nbsp; </p>\n<p> </p>"],
+        'only a line break' => ['<p><br></p>'],
+    ]);
+
+    it('accepts a body that has only an image', function () {
+        config(['filesystems.disks.s3.url' => 'https://media.example.go.id/moso-public']);
+
+        $this->actingAs(userWithRole(RoleName::Kontributor))
+            ->post(route('admin.articles.store'), [
+                'title' => 'Hanya gambar',
+                'body' => '<p><img src="https://media.example.go.id/moso-public/articles/a.webp" alt="Foto"></p>',
+            ])
+            ->assertValid();
+
+        expect(Article::query()->count())->toBe(1);
+    });
+
+    it('shows a form error instead of a 500 when the storage server does not answer', function () {
+        $disk = Mockery::mock(Filesystem::class);
+        $disk->shouldReceive('put')->once()->andThrow(new RuntimeException('502 Bad Gateway'));
+        Storage::set('s3', $disk);
+
+        $this->actingAs(userWithRole(RoleName::Editor))
+            ->post(route('admin.articles.store'), [
+                'title' => 'Berita dengan gambar',
+                'body' => '<p>Isi</p>',
+                'image' => UploadedFile::fake()->image('foto.jpg', 800, 600),
+                'image_alt' => 'Foto kegiatan',
+                'publish' => '1',
+            ])
+            ->assertInvalid(['image' => 'server S3 tidak menjawab']);
 
         expect(Article::query()->count())->toBe(0);
     });
@@ -270,5 +315,72 @@ describe('edit', function () {
         $this->actingAs($kontributor)
             ->get(route('admin.articles.edit', $article))
             ->assertInertia(fn (Assert $page) => $page->where('article.revision_note', null));
+    });
+});
+
+describe('form defaults', function () {
+    it('gives the new-article form the current time in the application timezone', function () {
+        config(['app.timezone' => 'Asia/Pontianak']);
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 18:07:45', 'Asia/Pontianak'));
+
+        $this->actingAs(userWithRole(RoleName::Editor))
+            ->get(route('admin.articles.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/articles/Form')
+                ->where('defaults.published_at', '2026-12-11T18:07'));
+    });
+
+    it('gives the edit form the same default for an article that is not published yet', function () {
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 09:30:00', config('app.timezone')));
+        $editor = userWithRole(RoleName::Editor);
+        $article = Article::factory()->create();
+
+        $this->actingAs($editor)
+            ->get(route('admin.articles.edit', $article))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('article.published_at', null)
+                ->where('defaults.published_at', '2026-12-11T09:30'));
+    });
+});
+
+describe('excerpt', function () {
+    it('fills a blank summary from the start of the body, skipping headings', function () {
+        $this->actingAs(userWithRole(RoleName::Editor))
+            ->post(route('admin.articles.store'), [
+                'title' => 'Ringkasan otomatis',
+                'excerpt' => '',
+                'body' => '<h2>Latar belakang</h2><p>Pemerintah Kota menyalurkan bantuan kepada <strong>warga</strong> terdampak banjir.</p><p>Paragraf kedua.</p>',
+            ])
+            ->assertRedirect();
+
+        expect(Article::query()->sole()->excerpt)
+            ->toBe('Pemerintah Kota menyalurkan bantuan kepada warga terdampak banjir. Paragraf kedua.');
+    });
+
+    it('cuts a long automatic summary at a word boundary', function () {
+        $this->actingAs(userWithRole(RoleName::Editor))
+            ->post(route('admin.articles.store'), [
+                'title' => 'Ringkasan panjang',
+                'body' => '<p>'.str_repeat('kalimat panjang ', 40).'</p>',
+            ])
+            ->assertRedirect();
+
+        $excerpt = Article::query()->sole()->excerpt;
+
+        expect(mb_strlen($excerpt))->toBeLessThanOrEqual(201)
+            ->and($excerpt)->toEndWith('…')
+            ->and($excerpt)->not->toContain('  ');
+    });
+
+    it('keeps the summary the author wrote', function () {
+        $this->actingAs(userWithRole(RoleName::Editor))
+            ->post(route('admin.articles.store'), [
+                'title' => 'Ringkasan sendiri',
+                'excerpt' => 'Ringkasan tulisan penulis.',
+                'body' => '<p>Isi yang berbeda.</p>',
+            ])
+            ->assertRedirect();
+
+        expect(Article::query()->sole()->excerpt)->toBe('Ringkasan tulisan penulis.');
     });
 });

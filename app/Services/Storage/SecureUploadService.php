@@ -82,10 +82,23 @@ class SecureUploadService
 
         $path = $directory.'/'.now()->format('Y/m').'/'.Str::uuid().'.webp';
 
-        Storage::disk($disk)->put($path, $encoded->toString(), [
-            'ContentType' => 'image/webp',
-            'CacheControl' => 'public, max-age=31536000, immutable',
-        ]);
+        // Server S3 yang tidak menjawab (mis. 502 dari proxy atau WAF) harus menjadi pesan di form,
+        // bukan halaman 500: pengguna bisa mencoba lagi atau melapor ke administrator.
+        try {
+            $stored = Storage::disk($disk)->put($path, $encoded->toString(), [
+                'ContentType' => 'image/webp',
+                'CacheControl' => 'public, max-age=31536000, immutable',
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+            $stored = false;
+        }
+
+        if ($stored === false) {
+            throw ValidationException::withMessages([
+                $attribute => 'Gambar tidak dapat disimpan ke penyimpanan berkas (server S3 tidak menjawab). Coba lagi sebentar lagi; bila terus berulang, hubungi administrator.',
+            ]);
+        }
 
         return $path;
     }

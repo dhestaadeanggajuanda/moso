@@ -4,6 +4,7 @@ import { TriangleAlert } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import ArticleController from '@/actions/App/Http/Controllers/Admin/ArticleController';
 import AiDraftDialog from '@/Admin/AiDraft/AiDraftDialog.vue';
+import RichTextEditor from '@/Admin/Editor/RichTextEditor.vue';
 import ActionButtons from '@/Admin/Workflow/ActionButtons.vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
 import PageHeader from '@/components/admin/PageHeader.vue';
@@ -14,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { altFromFileName } from '@/lib/altText';
 import { formatDateTime } from '@/lib/format';
 import type {
     AiDraftApplication,
@@ -50,6 +52,8 @@ const props = defineProps<{
     article: ArticleForm | null;
     categories: CategoryOption[];
     ai: AiDraftOptions;
+    /** Nilai awal dari server; tanggal terbit = sekarang (zona waktu aplikasi). */
+    defaults: { published_at: string };
     publishing: {
         mode: 'simple' | 'review';
         /** Dihitung ArticlePolicy di server; frontend hanya menampilkan. */
@@ -88,6 +92,8 @@ const selectedCategoryIds = ref<number[]>([]);
 const imageFile = ref<File | null>(null);
 const aiDraftId = ref<string | null>(null);
 const publishedAt = ref('');
+// Teks alternatif yang terisi otomatis dari nama berkas; diganti lagi bila penulis memilih berkas lain.
+let autoImageAlt = '';
 // Tombol Terbitkan mengisi input tersembunyi "publish" sebelum form terkirim.
 const publishIntent = ref(false);
 const isPublished = computed(() => props.article?.status.value === 'published');
@@ -110,7 +116,9 @@ watch(
         selectedCategoryIds.value = [...(props.article?.category_ids ?? [])];
         imageFile.value = null;
         aiDraftId.value = null;
-        publishedAt.value = props.article?.published_at ?? '';
+        publishedAt.value =
+            props.article?.published_at ?? props.defaults.published_at;
+        autoImageAlt = '';
         publishIntent.value = false;
     },
     { immediate: true },
@@ -128,14 +136,38 @@ const hasUnconfirmedPlaceholder = computed(() =>
  */
 async function submitAndPublish(event: MouseEvent): Promise<void> {
     const form = (event.currentTarget as HTMLButtonElement).form;
+    const untouchedDate =
+        !isPublished.value && publishedAt.value === props.defaults.published_at;
+
     publishIntent.value = true;
+
+    // Tanggal yang tidak diubah penulis adalah jam saat halaman dibuka, bisa berjam-jam lalu:
+    // kosongkan agar server memakai waktu saat tombol ditekan.
+    if (untouchedDate) {
+        publishedAt.value = '';
+    }
+
     await nextTick();
     form?.requestSubmit();
     publishIntent.value = false;
+
+    if (untouchedDate) {
+        publishedAt.value = props.defaults.published_at;
+    }
 }
 
 function onImageChange(event: Event): void {
-    imageFile.value = (event.target as HTMLInputElement).files?.[0] ?? null;
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    imageFile.value = file;
+
+    // Isi teks alternatif dari nama berkas, tetapi jangan menimpa ketikan penulis.
+    if (
+        file &&
+        (imageAlt.value.trim() === '' || imageAlt.value === autoImageAlt)
+    ) {
+        autoImageAlt = altFromFileName(file.name);
+        imageAlt.value = autoImageAlt;
+    }
 }
 
 function applyAiDraft(application: AiDraftApplication): void {
@@ -226,15 +258,25 @@ function applyAiDraft(application: AiDraftApplication): void {
                 </div>
 
                 <div class="grid gap-1.5">
-                    <Label for="excerpt">Ringkasan</Label>
+                    <Label for="excerpt">Ringkasan (opsional)</Label>
                     <Textarea
                         id="excerpt"
                         v-model="excerpt"
                         name="excerpt"
                         rows="2"
                         maxlength="500"
+                        aria-describedby="excerpt-help"
                         :aria-invalid="!!errors.excerpt"
                     />
+                    <p id="excerpt-help" class="text-xs text-muted-foreground">
+                        Satu atau dua kalimat inti. Tampil di kartu daftar
+                        berita, sebagai paragraf pembuka artikel, dan sebagai
+                        deskripsi di hasil pencarian Google. Dikosongkan pun
+                        tidak apa-apa: diambil otomatis dari awal isi artikel.
+                        <span class="tabular-nums"
+                            >{{ excerpt.length }}/500</span
+                        >
+                    </p>
                     <InputError :message="errors.excerpt" />
                 </div>
 
@@ -242,7 +284,9 @@ function applyAiDraft(application: AiDraftApplication): void {
                     <div
                         class="flex flex-wrap items-center justify-between gap-2"
                     >
-                        <Label for="body">Isi artikel</Label>
+                        <Label id="body-label" for="body-editor">
+                            Isi artikel
+                        </Label>
                         <AiDraftDialog
                             v-if="ai.enabled"
                             :article-id="article?.id ?? null"
@@ -275,20 +319,20 @@ function applyAiDraft(application: AiDraftApplication): void {
                             penanda itu masih ada.
                         </AlertDescription>
                     </Alert>
-                    <Textarea
-                        id="body"
+                    <input type="hidden" name="body" :value="body" />
+                    <RichTextEditor
                         v-model="body"
-                        name="body"
-                        rows="16"
-                        required
-                        class="font-mono text-sm"
-                        aria-describedby="body-help"
-                        :aria-invalid="!!errors.body"
+                        input-id="body-editor"
+                        label-id="body-label"
+                        describedby="body-help"
+                        :invalid="!!errors.body"
                     />
                     <p id="body-help" class="text-xs text-muted-foreground">
-                        Mendukung HTML dasar (paragraf, judul, daftar, tautan,
-                        gambar). Script, style, dan atribut berbahaya dibuang
-                        otomatis saat disimpan.
+                        Seperti WordPress: tebalkan, beri judul bagian, buat
+                        daftar, sisipkan tautan, dan tambahkan gambar dengan
+                        tombol di atas. Tab HTML tersedia untuk kontrol penuh;
+                        script dan atribut berbahaya dibuang otomatis saat
+                        disimpan.
                     </p>
                     <InputError :message="errors.body" />
                 </div>
@@ -390,8 +434,9 @@ function applyAiDraft(application: AiDraftApplication): void {
                         id="image-alt-help"
                         class="text-xs text-muted-foreground"
                     >
-                        Wajib bila ada gambar: jelaskan isi gambar untuk pembaca
-                        layar.
+                        Wajib bila ada gambar. Terisi otomatis dari nama berkas;
+                        ganti dengan kalimat yang menjelaskan isi gambar untuk
+                        pembaca layar.
                     </p>
                     <InputError :message="errors.image_alt" />
                 </div>
@@ -410,9 +455,9 @@ function applyAiDraft(application: AiDraftApplication): void {
                         id="published-at-help"
                         class="text-xs text-muted-foreground"
                     >
-                        Kosongkan untuk tanggal sekarang. Boleh tanggal lampau
-                        untuk kegiatan yang baru diberitakan; tanggal mendatang
-                        berarti dijadwalkan.
+                        Terisi dengan waktu sekarang. Boleh diubah ke tanggal
+                        lampau untuk kegiatan yang baru diberitakan; tanggal
+                        mendatang berarti dijadwalkan.
                     </p>
                     <InputError :message="errors.published_at" />
                 </div>
