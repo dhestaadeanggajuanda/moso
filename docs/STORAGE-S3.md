@@ -78,6 +78,8 @@ Endpoint website Garage memakai virtual-host (`<bucket>.web.<root_domain>`). Di 
 
 ## Produksi
 
+Langkah membuat bucket, policy, dan user per OPD secara manual (dengan perintah `rc` yang sudah diuji) ada di [`docs/DEPLOY-PRODUKSI.md`](DEPLOY-PRODUKSI.md), bagian 3.
+
 Website dinas Pemkot Singkawang memakai satu server RustFS bersama. Setiap dinas punya bucket dan user sendiri, dibuat skrip provisioning di repo `moso-component` (lihat `docs/RUSTFS.md` di repo itu):
 
 | Variabel `.env`                              | Nilai per dinas                                              |
