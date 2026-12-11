@@ -8,6 +8,11 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 - `docker/deploy/app/nginx-host.conf`: tambah `proxy_buffer_size 16k`, `proxy_buffers 8 16k`, dan `proxy_busy_buffers_size 32k`. Tanpa itu Nginx membalas `502` (`upstream sent too big header`) di halaman `/login` karena cookie sesi terenkripsi dan header keamanan melebihi penyangga bawaan; beranda tetap terbuka sehingga masalahnya baru ketahuan saat login pertama. Terbukti dengan Nginx sungguhan: `/login` 502 sebelum, 200 sesudah.
 
+### Dokumentasi
+
+- `docs/PANDUAN-DEPLOY-PEMULA.md` (dan versi Word `docs/PANDUAN-DEPLOY-PEMULA.docx`): panduan deploy untuk pemula, lima website satu per satu (Bapenda, Dishub, Dukcapil, Dinkes, Diskominfo) di server baru tanpa aaPanel, masing-masing dengan database dan Redis sendiri. Memuat pembuatan bucket, policy, dan user lewat konsol web RustFS (dengan gambar), `.env` dan compose per website, Nginx dan HTTPS, pemeriksaan akhir, serta cara memperbarui kode moso ke semua website yang sudah berjalan. Langkah-langkahnya dijalankan di server development, termasuk dua temuan: kolom Password konsol RustFS memotong diam-diam di 40 karakter, dan daftar bucket menulis "Private" untuk policy Custom.
+- `docs/DEPLOY-PRODUKSI.md`: panduan deploy produksi manual untuk satu OPD satu website, satu database, dan satu pasang bucket. Memuat langkah membuat bucket, policy baca-publik, policy dan user per OPD di RustFS (`rc`), folder dan `.env` per OPD, proyek compose terpisah, reverse proxy, uji akses, cadangan, pembaruan, dan tabel masalah umum. Perintah S3 dan skrip ujinya sudah dijalankan pada RustFS 1.0.1.
+
 ## [3.10.0] - 2026-12-10
 
 Tema publik kedua, **TemaSingkawang**, berbasis INA Digital Design System (IDDS) dengan nuansa Kota Singkawang, dan pilihan tema di Pengaturan situs. TemaModern, panel admin, dan semua blok Page Builder tidak berubah.

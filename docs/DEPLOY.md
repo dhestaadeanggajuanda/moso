@@ -1,5 +1,9 @@
 # Deploy dengan Docker
 
+> Untuk memasang **satu website per OPD dengan satu database dan satu pasang bucket**, secara manual langkah demi langkah (termasuk membuat bucket, policy, dan user S3), ikuti [`docs/DEPLOY-PRODUKSI.md`](DEPLOY-PRODUKSI.md). Dokumen ini tetap menjadi rujukan untuk Keycloak, beberapa dinas di satu server dengan `instance.sh`, dan MySQL serta Redis di host.
+
+> Pemula? [`docs/PANDUAN-DEPLOY-PEMULA.md`](PANDUAN-DEPLOY-PEMULA.md) (juga tersedia sebagai `PANDUAN-DEPLOY-PEMULA.docx`) memandu lima website satu per satu di server baru tanpa aaPanel, termasuk bucket, policy, dan user lewat konsol web RustFS (dengan gambar) serta cara memperbarui semua website saat kode moso berubah.
+
 Panduan memasang moso di server development dan produksi. Susunan yang dipakai:
 
 | Server          | Isi                                                                                                     | Berkas                             |
