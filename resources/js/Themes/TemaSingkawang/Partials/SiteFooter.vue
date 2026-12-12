@@ -205,7 +205,14 @@ const year = new Date().getFullYear();
                 class="text-brand-200 mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm sm:flex-row sm:justify-between sm:px-6 lg:px-8"
             >
                 <p>© {{ year }} {{ site.name }}</p>
-                <p>Pemerintah Kota Singkawang</p>
+                <p>
+                    Pemerintah Kota Singkawang
+                    <span v-if="site.version" class="whitespace-nowrap"
+                        ><span aria-hidden="true"> · </span>moso v{{
+                            site.version
+                        }}</span
+                    >
+                </p>
             </div>
         </div>
     </footer>

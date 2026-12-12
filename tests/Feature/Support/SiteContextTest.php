@@ -37,3 +37,10 @@ it('resolves logo paths on the public disk and ignores anything else', function 
     expect($site['logos']['pemkot'])->toBe('https://media.example.go.id/moso-public/branding/logo-pemkot.webp')
         ->and($site['logos']['dinas'])->toBeNull();
 });
+
+it('passes the running moso version to the theme', function () {
+    $packageVersion = json_decode((string) file_get_contents(base_path('package.json')), true)['version'];
+
+    expect(siteContext()['version'])->toBe($packageVersion)
+        ->and($packageVersion)->toMatch('/^\d+\.\d+\.\d+/');
+});

@@ -54,6 +54,8 @@ class SiteContext
                 'ppid' => route('site.ppid.index'),
                 'sakip' => route('site.sakip.index'),
             ],
+            // Versi moso untuk ditampilkan di footer tema; null bila tidak terbaca.
+            'version' => AppVersion::current(),
             'menus' => [
                 'header' => MenuResource::collection(Menu::treeFor(MenuLocation::Header, publicOnly: true))->resolve($request),
                 'footer' => MenuResource::collection(Menu::treeFor(MenuLocation::Footer, publicOnly: true))->resolve($request),
