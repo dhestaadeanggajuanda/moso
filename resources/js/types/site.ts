@@ -39,6 +39,8 @@ export type SiteContext = {
         /** Dokumen E-SAKIP (/sakip). */
         sakip: string;
     };
+    /** Versi moso yang berjalan, mis. "3.18.1" (tanpa awalan "v"); null bila tidak terbaca. */
+    version: string | null;
     menus: {
         header: MenuLink[];
         footer: MenuLink[];

@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.19.0] - 2026-12-12
+
+### Diperbaiki
+
+- **Page Builder di ponsel dan layar sedang:** isi editor lebih lebar daripada layar (401 px di layar 390 px) dan dipotong tanpa bisa digulir, sehingga tombol "Simpan susunan", ikon hapus, dan kolom isian terpotong. Penyebabnya kolom grid tanpa batas lebar (`grid` tanpa `grid-cols-*` melebar mengikuti isi paling lebar, di sini deretan kartu palet) dan elemen grid tanpa `min-w-0`. Selain itu grid tiga kolom aktif mulai layar 1024 px padahal sidebar admin memakai 256 px: kolom susunan halaman hanya 88 px di 1024 px dan 344 px di 1280 px.
+- Susunan editor kini mengikuti **lebar area editor**, bukan lebar layar: satu kolom di bawah 48rem, dua kolom (kanvas dan pengaturan blok; palet dilipat di atasnya) sampai 64rem, tiga kolom di atasnya. Kanvas tidak lagi lebih sempit dari ±420 px di layar mana pun.
+- Di susunan satu kolom, pengaturan blok tidak lagi tersembunyi di bawah daftar blok (mengetuk blok tidak terlihat bereaksi): kini muncul di **panel geser** dengan tombol "Selesai", dan fokus pindah ke panel. Blok yang baru ditambahkan langsung terbuka isinya dan digulir ke tampilan.
+- Palet blok di layar sempit berupa daftar dilipat ("Tambah blok") dengan satu ketukan per blok, bukan deretan kartu yang digeser menyamping dan bentrok dengan gestur geser jari. Tombol aksi blok dibesarkan menjadi 40 px dan boleh turun ke baris kedua; pegangan seret tidak lagi memicu gulir halaman.
+- Kolom pengaturan blok di layar lebar bisa digulir sendiri (tinggi dibatasi setinggi layar) sehingga isian paling bawah di blok panjang tetap terjangkau.
+
+### Ditambahkan
+
+- **Versi moso di footer** ketiga tema publik ("Pemerintah Kota Singkawang · moso v3.18.1"). Nomor dibaca dari `package.json` oleh `App\Support\AppVersion` dan dikirim lewat `SiteContext` (`site.version`, `null` bila tidak terbaca sehingga footer tidak menampilkannya).
+
 ## [3.18.1] - 2026-12-12
 
 ### Diperbaiki
