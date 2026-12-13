@@ -4,6 +4,8 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-14
+
 ### Ditambahkan
 
 - **Urutan item di inspector Page Builder** kini bisa diatur (tombol Naik, Turun, Hapus) di semua blok yang punya daftar item: Akses Cepat, Angka Kunci, dan misi di Profil Pimpinan (sebelumnya tidak bisa diurut), serta Tautan Terkait, Galeri Foto, FAQ, dan Banner Bergeser (sebelumnya masing-masing punya salinan sendiri dengan label berbeda).
