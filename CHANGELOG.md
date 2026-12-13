@@ -4,6 +4,17 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-13
+
+### Diubah
+
+- **Nomor versi naik ke 4.0.0 tanpa perubahan kode aplikasi.** Tidak ada perubahan perilaku, konfigurasi, skema database, atau API; instance 3.20.0 dapat dipakai apa adanya dan tidak perlu migrasi.
+- **Riwayat git ditulis ulang**: hash commit dan tag `v3.x` berubah, isi berkas sama persis. Salinan repo (clone) yang sudah ada perlu disinkronkan ulang: `git fetch origin --tags --force`, lalu `git reset --hard origin/main` (hanya bila tidak ada pekerjaan lokal yang belum dikirim).
+
+### Ditambahkan
+
+- `docs/PANDUAN-DEPLOY-PEMULA` (`.docx` dan `.md`): bagian **10.1 "CSS tidak termuat saat situs dibuka lewat HTTPS (reverse proxy)"**. Berisi gejala (CSP memblokir CSS `http://` pada halaman `https://`), penyebab (`X-Forwarded-Proto` tidak sampai atau `TRUSTED_PROXIES` tidak mencakup pengirim), pemeriksaan dengan `curl`, dan lima langkah perbaikan, tanpa melonggarkan CSP.
+
 ## [3.20.0] - 2026-12-13
 
 ### Diperbaiki
@@ -492,7 +503,10 @@ Rilis pertama CMS Portal Berita Pemerintah berbasis Laravel 13 + Vue 3 (Fase 0 d
 - Nilai pengaturan rahasia disimpan terenkripsi dan tidak pernah dikirim ke browser. Session terenkripsi.
 - Advisory npm tinypool (GHSA-5gmw-xhrv-c9v3) ditutup lewat `overrides`.
 
-[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.18.1...HEAD
+[Unreleased]: https://github.com/dhestaadeanggajuanda/moso/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.20.0...v4.0.0
+[3.20.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.19.0...v3.20.0
+[3.19.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.18.1...v3.19.0
 [3.18.1]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.18.0...v3.18.1
 [3.18.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.17.0...v3.18.0
 [3.17.0]: https://github.com/dhestaadeanggajuanda/moso/compare/v3.16.0...v3.17.0
