@@ -84,3 +84,68 @@ it('refuses to set a logo path through the text settings form', function () {
 
     expect($settings->get('site.logo_dinas'))->toBe('branding/logo-dinas.webp');
 });
+
+it('accepts a valid WhatsApp number in the legacy contact.phone key', function (string $value) {
+    $this->actingAs(userWithRole(RoleName::SuperAdmin))
+        ->put(route('admin.settings.update'), [
+            'settings' => [['key' => 'contact.phone', 'value' => $value, 'is_encrypted' => 0]],
+        ])
+        ->assertValid()
+        ->assertRedirect(route('admin.settings.index'));
+
+    expect(app(Settings::class)->get('contact.phone'))->toBe($value);
+})->with(['0812-3456-7890', '+62 812 3456 7890', '6281234567890']);
+
+it('rejects a changed contact.phone that is not a mobile WhatsApp number', function (string $value) {
+    app(Settings::class)->put('contact.phone', '081234567890');
+
+    $this->actingAs(userWithRole(RoleName::SuperAdmin))
+        ->put(route('admin.settings.update'), [
+            'settings' => [['key' => 'contact.phone', 'value' => $value, 'is_encrypted' => 0]],
+        ])
+        ->assertInvalid(['settings.0.value' => 'Nomor WhatsApp tidak valid']);
+
+    expect(app(Settings::class)->get('contact.phone'))->toBe('081234567890');
+})->with(['(0562) 631234', 'hubungi kami', '0812-ABCD-7890']);
+
+it('lets an unchanged legacy landline pass so other settings can still be saved', function () {
+    $settings = app(Settings::class);
+    $settings->put('contact.phone', '(0562) 631234');
+
+    $this->actingAs(userWithRole(RoleName::SuperAdmin))
+        ->put(route('admin.settings.update'), [
+            'settings' => [
+                ['key' => 'contact.phone', 'value' => '(0562) 631234', 'is_encrypted' => 0],
+                ['key' => 'site.name', 'value' => 'Nama baru', 'is_encrypted' => 0],
+            ],
+        ])
+        ->assertValid();
+
+    expect($settings->get('site.name'))->toBe('Nama baru');
+});
+
+it('allows clearing the WhatsApp number', function () {
+    app(Settings::class)->put('contact.phone', '081234567890');
+
+    $this->actingAs(userWithRole(RoleName::SuperAdmin))
+        ->put(route('admin.settings.update'), [
+            'settings' => [['key' => 'contact.phone', 'value' => '', 'is_encrypted' => 0]],
+        ])
+        ->assertValid();
+
+    expect(app(Settings::class)->get('contact.phone'))->toBeNull();
+});
+
+it('tells the admin page whether the stored contact number is a valid WhatsApp number', function (?string $phone, bool $configured, bool $valid) {
+    app(Settings::class)->put('contact.phone', $phone);
+
+    $this->actingAs(userWithRole(RoleName::SuperAdmin))
+        ->get(route('admin.settings.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('whatsapp.configured', $configured)
+            ->where('whatsapp.valid', $valid));
+})->with([
+    'nomor seluler' => ['081234567890', true, true],
+    'telepon rumah' => ['(0562) 631234', true, false],
+    'kosong' => ['', false, false],
+]);

@@ -11,7 +11,6 @@ import {
     Mail,
     Megaphone,
     Menu,
-    Phone,
     Search,
     X,
 } from '@lucide/vue';
@@ -20,6 +19,7 @@ import type { MenuLink, SiteContext } from '@/types/site';
 import { pathOf } from './format';
 import SiteBrand from './SiteBrand.vue';
 import SiteLink from './SiteLink.vue';
+import ContactPhone from '@/Core/ContactPhone.vue';
 
 const props = defineProps<{
     site: SiteContext;
@@ -34,12 +34,6 @@ const menuButton = ref<HTMLButtonElement | null>(null);
 const currentPathname = computed(() =>
     pathOf(props.currentPath, props.site.links.home),
 );
-const phoneHref = computed(() =>
-    props.site.contact.phone
-        ? `tel:${props.site.contact.phone.replace(/[^\d+]/g, '')}`
-        : null,
-);
-
 function isCurrent(link: MenuLink): boolean {
     const path = pathOf(link.href, props.site.links.home);
 
@@ -120,16 +114,11 @@ onBeforeUnmount(() => {
                     Situs resmi Pemerintah Kota Singkawang
                 </p>
                 <div class="hidden items-center gap-5 md:flex">
-                    <a
-                        v-if="phoneHref"
-                        :href="phoneHref"
+                    <ContactPhone
+                        :contact="site.contact"
+                        icon-class="size-4"
                         class="hover:text-brand-700 inline-flex items-center gap-1.5 hover:underline"
-                    >
-                        <Phone class="size-4" aria-hidden="true" />
-                        <span class="tabular-nums">{{
-                            site.contact.phone
-                        }}</span>
-                    </a>
+                    />
                     <a
                         v-if="site.contact.email"
                         :href="`mailto:${site.contact.email}`"
@@ -400,19 +389,11 @@ onBeforeUnmount(() => {
                     <div
                         class="border-line text-ink mt-3 grid gap-1 border-t pt-4 text-[0.95rem]"
                     >
-                        <a
-                            v-if="phoneHref"
-                            :href="phoneHref"
+                        <ContactPhone
+                            :contact="site.contact"
+                            icon-class="text-brand-600 size-5"
                             class="hover:text-brand-700 flex min-h-11 items-center gap-3"
-                        >
-                            <Phone
-                                class="text-brand-600 size-5"
-                                aria-hidden="true"
-                            />
-                            <span class="tabular-nums">{{
-                                site.contact.phone
-                            }}</span>
-                        </a>
+                        />
                         <a
                             v-if="site.contact.email"
                             :href="`mailto:${site.contact.email}`"

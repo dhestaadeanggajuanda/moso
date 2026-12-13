@@ -39,6 +39,8 @@ type ThemeOption = {
 
 defineProps<{
     settings: SettingRow[];
+    /** Status isian "Nomor WhatsApp" (key contact.phone) yang tersimpan. */
+    whatsapp: { configured: boolean; valid: boolean };
     logos: LogoSlot[];
     workflow: {
         mode: WorkflowOption['value'];
@@ -61,6 +63,13 @@ defineOptions({
 function inputId(key: string): string {
     return `setting-${key.replaceAll('.', '-')}`;
 }
+
+/**
+ * Key lama `contact.phone` dipertahankan demi data yang sudah ada, tetapi
+ * isiannya kini nomor WhatsApp: tombol WhatsApp di situs dan tautan kontak
+ * dibuat dari nomor ini.
+ */
+const WHATSAPP_KEY = 'contact.phone';
 </script>
 
 <template>
@@ -285,7 +294,13 @@ function inputId(key: string): string {
                             class="size-3.5"
                             aria-hidden="true"
                         />
-                        {{ setting.key }}
+                        <template v-if="setting.key === WHATSAPP_KEY">
+                            Nomor WhatsApp
+                            <span class="text-muted-foreground"
+                                >({{ setting.key }})</span
+                            >
+                        </template>
+                        <template v-else>{{ setting.key }}</template>
                         <span v-if="setting.is_encrypted" class="sr-only"
                             >(terenkripsi)</span
                         >
@@ -294,14 +309,45 @@ function inputId(key: string): string {
                         :id="inputId(setting.key)"
                         :name="`settings[${index}][value]`"
                         :type="setting.is_encrypted ? 'password' : 'text'"
+                        :inputmode="
+                            setting.key === WHATSAPP_KEY ? 'tel' : undefined
+                        "
                         autocomplete="off"
                         :default-value="setting.value ?? ''"
                         :placeholder="
                             setting.is_encrypted && setting.has_value
                                 ? 'Tersimpan. Kosongkan bila tidak diubah.'
-                                : ''
+                                : setting.key === WHATSAPP_KEY
+                                  ? '0812-3456-7890'
+                                  : ''
+                        "
+                        :aria-describedby="
+                            setting.key === WHATSAPP_KEY
+                                ? `${inputId(setting.key)}-bantuan`
+                                : undefined
                         "
                     />
+                    <template v-if="setting.key === WHATSAPP_KEY">
+                        <p
+                            :id="`${inputId(setting.key)}-bantuan`"
+                            class="text-xs text-muted-foreground"
+                        >
+                            Nomor seluler yang aktif di WhatsApp, mis.
+                            0812-3456-7890 atau +62 812 3456 7890. Dipakai untuk
+                            tombol WhatsApp di situs dan tautan kontak.
+                            Kosongkan bila tidak ingin menampilkannya.
+                        </p>
+                        <p
+                            v-if="whatsapp.configured && !whatsapp.valid"
+                            role="status"
+                            class="text-xs font-medium text-amber-700 dark:text-amber-400"
+                        >
+                            Nomor yang tersimpan sekarang bukan nomor seluler
+                            (mungkin telepon rumah), jadi tombol WhatsApp tidak
+                            tampil dan nomor hanya ditampilkan sebagai teks.
+                            Ganti dengan nomor WhatsApp agar tombolnya muncul.
+                        </p>
+                    </template>
                     <InputError :message="errors[`settings.${index}.value`]" />
                 </div>
 

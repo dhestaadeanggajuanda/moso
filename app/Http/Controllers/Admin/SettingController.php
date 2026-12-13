@@ -13,6 +13,7 @@ use App\Support\AuditLog;
 use App\Support\Settings;
 use App\Support\SiteContext;
 use App\Support\ThemeResolver;
+use App\Support\WhatsAppNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -37,6 +38,12 @@ class SettingController extends Controller
                     'is_encrypted' => $setting->is_encrypted,
                     'has_value' => $setting->value !== null && $setting->value !== '',
                 ]),
+            // Nomor lama yang bukan nomor seluler (mis. telepon rumah) tetap tampil sebagai teks,
+            // tetapi widget WhatsApp tersembunyi; halaman admin memberi tahu pengelola.
+            'whatsapp' => [
+                'configured' => filled($settings->get('contact.phone')),
+                'valid' => WhatsAppNumber::isValid($settings->get('contact.phone')),
+            ],
             'logos' => array_map(fn (SiteLogo $logo) => [
                 'slot' => $logo->value,
                 'label' => $logo->label(),

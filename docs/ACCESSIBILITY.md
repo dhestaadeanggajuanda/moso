@@ -61,7 +61,7 @@ Widget wajib memenuhi AA:
 
 ### Pemasangan di moso
 
-`resources/js/lib/a11yWidget.ts` (dipanggil dari `resources/js/app.ts`) memasang widget hanya pada halaman `site/*`, dengan bahasa Indonesia di kanan bawah. Paket dimuat dinamis, jadi halaman admin dan render SSR tidak memuatnya. Saat pengunjung pindah ke halaman non-situs (mis. tombol Kembali ke halaman login), widget dilepas dan tampilan halaman dipulihkan.
+`resources/js/lib/a11yWidget.ts` (dipanggil dari `resources/js/app.ts`) memasang widget hanya pada halaman `site/*`, dengan bahasa Indonesia di kiri bawah (kanan bawah dipakai tombol WhatsApp, `resources/js/Core/WhatsAppFloat.vue`, supaya keduanya tidak bertumpuk). Tombol dan panel menjauhi poni dan garis layar lewat `env(safe-area-inset-*)`; tanpa `viewport-fit=cover` browser sudah menyisakan area aman sendiri, jadi nilainya 0 dan tampilan tidak berubah. Paket dimuat dinamis, jadi halaman admin dan render SSR tidak memuatnya. Saat pengunjung pindah ke halaman non-situs (mis. tombol Kembali ke halaman login), widget dilepas dan tampilan halaman dipulihkan.
 
 Tema menyesuaikan diri dengan pengaturan widget lewat atribut di `<html>`:
 

@@ -5,7 +5,7 @@
     App\Http\Controllers\Site\PublicDocumentController@index.
 -->
 <script setup lang="ts">
-import { Mail, Phone } from '@lucide/vue';
+import { Mail } from '@lucide/vue';
 import { computed } from 'vue';
 import type {
     Paginated,
@@ -19,6 +19,8 @@ import FilterChips from '../Partials/FilterChips.vue';
 import PageHero from '../Partials/PageHero.vue';
 import PageNav from '../Partials/PageNav.vue';
 import { vReveal } from '../Partials/reveal';
+import ContactPhone from '@/Core/ContactPhone.vue';
+import { hasContactPhone } from '@/Core/contact';
 
 const props = defineProps<{
     documents: Paginated<PublicDocumentItem>;
@@ -50,11 +52,7 @@ const chips = computed(() => [
     })),
 ]);
 
-const phoneHref = computed(() =>
-    props.site.contact.phone
-        ? `tel:${props.site.contact.phone.replace(/[^\d+]/g, '')}`
-        : null,
-);
+const hasPhone = computed(() => hasContactPhone(props.site.contact));
 </script>
 
 <template>
@@ -127,19 +125,15 @@ const phoneHref = computed(() =>
                         permohonan informasi kepada petugas PPID dinas.
                     </p>
                     <div
-                        v-if="phoneHref || site.contact.email"
+                        v-if="hasPhone || site.contact.email"
                         class="mt-5 flex flex-wrap justify-center gap-3"
                     >
-                        <a
-                            v-if="phoneHref"
-                            :href="phoneHref"
+                        <ContactPhone
+                            :contact="site.contact"
+                            icon-class="size-4"
+                            named
                             class="bg-brand-700 hover:bg-brand-800 inline-flex h-11 items-center gap-2 rounded-full px-5 font-bold text-white"
-                        >
-                            <Phone class="size-4" aria-hidden="true" />
-                            <span class="tabular-nums">{{
-                                site.contact.phone
-                            }}</span>
-                        </a>
+                        />
                         <a
                             v-if="site.contact.email"
                             :href="`mailto:${site.contact.email}`"

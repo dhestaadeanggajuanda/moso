@@ -5,7 +5,7 @@
     App\Http\Controllers\Site\ServiceController@index.
 -->
 <script setup lang="ts">
-import { Phone, Search } from '@lucide/vue';
+import { Search } from '@lucide/vue';
 import { useId } from 'vue';
 import type { ServiceSummary } from '@/types/blocks';
 import type { Paginated, SiteContext } from '@/types/site';
@@ -13,6 +13,7 @@ import PageHero from '../Partials/PageHero.vue';
 import PageNav from '../Partials/PageNav.vue';
 import ServiceCard from '../Partials/ServiceCard.vue';
 import { vReveal } from '../Partials/reveal';
+import ContactPhone from '@/Core/ContactPhone.vue';
 
 defineProps<{
     services: Paginated<ServiceSummary>;
@@ -116,16 +117,12 @@ const searchId = useId();
                         Coba kata lain yang lebih umum, atau tanyakan langsung
                         kepada petugas kami.
                     </p>
-                    <a
-                        v-if="site.contact.phone"
-                        :href="`tel:${site.contact.phone.replace(/[^\d+]/g, '')}`"
+                    <ContactPhone
+                        :contact="site.contact"
+                        icon-class="size-4"
+                        named
                         class="bg-brand-700 hover:bg-brand-800 mt-5 inline-flex h-11 items-center gap-2 rounded-full px-5 font-bold text-white"
-                    >
-                        <Phone class="size-4" aria-hidden="true" />
-                        <span class="tabular-nums">{{
-                            site.contact.phone
-                        }}</span>
-                    </a>
+                    />
                 </div>
 
                 <PageNav :paginator="services" label="Halaman daftar layanan" />

@@ -36,6 +36,8 @@ Salin isi `packages/a11y-widget/dist` (`a11y-widget.iife.js` dan folder `fonts/`
 | `data-storage-key` | kunci `localStorage`                   | `moso-a11y-widget:v1` |
 | `data-auto-mount`  | `false` untuk memasang sendiri via API | dipasang otomatis     |
 
+Tombol dan panel menjauhi poni dan garis gestur layar lewat `env(safe-area-inset-*)` (bernilai 0 bila perangkat tidak punya area aman, jadi jarak tepi tetap 16 px). Di moso widget dipasang `bottom-left` supaya tidak bertumpuk dengan tombol WhatsApp di kanan bawah.
+
 API yang sama tersedia di `window.MosoA11yWidget` (`mount`, `unmount`, `define`, `A11yWidget`).
 
 Pakai `data-storage-key` berbeda bila satu domain memuat beberapa aplikasi yang tidak boleh berbagi pengaturan.

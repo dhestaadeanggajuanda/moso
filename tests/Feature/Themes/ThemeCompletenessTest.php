@@ -69,3 +69,39 @@ it('uses design tokens instead of raw colours', function (string $theme) {
 
     expect($offenders)->toBe([]);
 })->with(fn () => themeFolders());
+
+it('mounts the shared WhatsApp button in the site layout', function (string $theme) {
+    $layout = (string) file_get_contents(themesRoot()."/{$theme}/Layouts/SiteLayout.vue");
+
+    expect($layout)->toContain("import WhatsAppFloat from '@/Core/WhatsAppFloat.vue'")
+        ->and($layout)->toContain('<WhatsAppFloat :contact="site.contact" />');
+})->with(fn () => themeFolders());
+
+it('defines the WhatsApp colour tokens', function (string $theme) {
+    $css = (string) file_get_contents(themesRoot()."/{$theme}/theme.css");
+
+    expect($css)->toMatch('/--color-wa:\s*[^;]+;/')
+        ->and($css)->toMatch('/--color-wa-ink:\s*[^;]+;/');
+})->with(fn () => themeFolders());
+
+it('keeps the components shared by all themes free of raw colours', function () {
+    $offenders = [];
+
+    foreach (glob(dirname(themesRoot()).'/Core/*.{vue,ts}', GLOB_BRACE) ?: [] as $file) {
+        if (preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/', (string) file_get_contents($file)) === 1) {
+            $offenders[] = basename($file);
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
+it('keeps the WhatsApp button style unscoped so its pulse rule cannot attach to html', function () {
+    // Komentar dibuang dulu: komponen menjelaskan alasannya di komentar yang menyebut :global(.
+    $source = (string) preg_replace('#/\*.*?\*/#s', '', (string) file_get_contents(dirname(themesRoot()).'/Core/WhatsAppFloat.vue'));
+
+    // Kompiler scoped Vue membuang bagian turunan setelah :global(...) sehingga aturan menempel ke <html>.
+    expect($source)->not->toContain('<style scoped')
+        ->and($source)->not->toContain(':global(')
+        ->and($source)->toContain("html:not([data-a11y-motion='off']) .wa-float::after");
+});

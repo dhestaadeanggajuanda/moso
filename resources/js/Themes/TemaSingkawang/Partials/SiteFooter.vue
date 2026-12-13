@@ -4,19 +4,14 @@
     <script setup> DILARANG disentuh: props dan logikanya adalah kontrak tema.
 -->
 <script setup lang="ts">
-import {
-    Clock,
-    ExternalLink,
-    Mail,
-    MapPin,
-    Megaphone,
-    Phone,
-} from '@lucide/vue';
+import { Clock, ExternalLink, Mail, MapPin, Megaphone } from '@lucide/vue';
 import { computed } from 'vue';
 import type { SiteContext } from '@/types/site';
 import OrnamentKisi from './OrnamentKisi.vue';
 import SiteBrand from './SiteBrand.vue';
 import SiteLink from './SiteLink.vue';
+import ContactPhone from '@/Core/ContactPhone.vue';
+import { hasContactPhone } from '@/Core/contact';
 
 const props = defineProps<{
     site: SiteContext;
@@ -37,12 +32,6 @@ const socialLinks = computed(() =>
         })),
 );
 
-const phoneHref = computed(() =>
-    props.site.contact.phone
-        ? `tel:${props.site.contact.phone.replace(/[^\d+]/g, '')}`
-        : null,
-);
-
 const hasContact = computed(
     () =>
         !!(
@@ -53,12 +42,13 @@ const hasContact = computed(
 );
 
 const year = new Date().getFullYear();
+const hasPhone = computed(() => hasContactPhone(props.site.contact));
 </script>
 
 <template>
     <footer
         id="kontak"
-        class="bg-brand-950 text-brand-100 relative isolate overflow-hidden"
+        class="bg-brand-950 text-brand-100 relative isolate overflow-hidden pb-20"
     >
         <!-- Pola kisi tipis; dekoratif dan di bawah konten. -->
         <div
@@ -94,19 +84,12 @@ const year = new Date().getFullYear();
                     Hubungi kami
                 </h2>
                 <ul v-if="hasContact" class="mt-4 mb-8 grid gap-1">
-                    <li v-if="phoneHref">
-                        <a
-                            :href="phoneHref"
+                    <li v-if="hasPhone">
+                        <ContactPhone
+                            :contact="site.contact"
+                            icon-class="text-brand-300 size-5"
                             class="flex min-h-11 items-center gap-3 hover:text-white"
-                        >
-                            <Phone
-                                class="text-brand-300 size-5"
-                                aria-hidden="true"
-                            />
-                            <span class="tabular-nums">{{
-                                site.contact.phone
-                            }}</span>
-                        </a>
+                        />
                     </li>
                     <li v-if="site.contact.email">
                         <a

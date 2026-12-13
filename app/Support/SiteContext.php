@@ -36,7 +36,11 @@ class SiteContext
             ],
             'contact' => [
                 'address' => $this->settings->get('contact.address'),
+                // Key tetap `contact.phone` demi data lama; isinya kini nomor WhatsApp.
+                // `phone` adalah tulisan pengelola apa adanya (dipakai sebagai teks bila
+                // bukan nomor seluler), `whatsapp` sudah dinormalisasi atau null.
                 'phone' => $this->settings->get('contact.phone'),
+                'whatsapp' => WhatsAppNumber::forSite($this->settings->get('contact.phone')),
                 'email' => $this->settings->get('contact.email'),
                 'hours' => $this->settings->get('contact.hours'),
                 'complaint_url' => $this->safeUrl('contact.complaint_url'),

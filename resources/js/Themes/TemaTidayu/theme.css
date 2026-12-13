@@ -100,6 +100,11 @@
     --color-ok: var(--color-zamrud-700);
     --color-ok-soft: var(--color-zamrud-50);
 
+    /* Tombol WhatsApp mengambang (Core/WhatsAppFloat.vue). Hijau tua, bukan hijau
+       resmi WhatsApp: teks putih di atas hijau resmi gagal kontras (kurang dari 2:1). */
+    --color-wa: var(--color-ok);
+    --color-wa-ink: var(--color-canvas);
+
     --radius-card: 1.5rem;
     --radius-control: 0.875rem;
 

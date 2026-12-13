@@ -5,13 +5,21 @@ namespace App\Http\Requests\Admin;
 use App\Enums\ArticleWorkflowMode;
 use App\Enums\SiteLogo;
 use App\Models\Setting;
+use App\Support\Settings;
 use App\Support\ThemeResolver;
+use App\Support\WhatsAppNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class SettingsUpdateRequest extends FormRequest
 {
+    /** Key lama dipertahankan demi kompatibilitas data; isinya kini nomor WhatsApp. */
+    public const WHATSAPP_KEY = 'contact.phone';
+
+    public const WHATSAPP_MESSAGE = 'Nomor WhatsApp tidak valid. Isi nomor seluler Indonesia, mis. 0812-3456-7890 atau +62 812 3456 7890.';
+
     public function authorize(): bool
     {
         return $this->user()?->can('update', Setting::class) ?? false;
@@ -36,6 +44,32 @@ class SettingsUpdateRequest extends FormRequest
             'settings.*.value' => ['nullable', 'string', 'max:5000'],
             'settings.*.is_encrypted' => ['boolean'],
         ];
+    }
+
+    /**
+     * Nomor WhatsApp (key `contact.phone`) wajib nomor seluler Indonesia yang
+     * valid saat diubah atau dikosongkan. Nilai lama yang tidak diubah (mis. telepon
+     * rumah dari sebelum perubahan ini) tidak menghalangi penyimpanan pengaturan lain.
+     *
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $current = (string) app(Settings::class)->get(self::WHATSAPP_KEY);
+
+            foreach ((array) $this->input('settings') as $index => $item) {
+                if (! is_array($item) || ($item['key'] ?? null) !== self::WHATSAPP_KEY) {
+                    continue;
+                }
+
+                $value = trim((string) ($item['value'] ?? ''));
+
+                if ($value !== '' && $value !== trim($current) && ! WhatsAppNumber::isValid($value)) {
+                    $validator->errors()->add("settings.{$index}.value", self::WHATSAPP_MESSAGE);
+                }
+            }
+        }];
     }
 
     /**

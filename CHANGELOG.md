@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+### Ditambahkan
+
+- **Tombol WhatsApp mengambang** di kanan bawah semua halaman situs publik, satu komponen bersama (`resources/js/Core/WhatsAppFloat.vue`) untuk keempat tema. Target 56 px, `aria-label` menyebut bahwa tautan membuka tab baru, `target="_blank" rel="noopener noreferrer"`, menjauhi area aman layar. Denyut ringan hanya dua kali dan mati saat pengunjung memilih "kurangi gerak" atau menyalakan "Hentikan animasi". Tersembunyi bila nomor kosong atau bukan nomor seluler yang valid.
+- Warna tombol lewat token `--color-wa` dan `--color-wa-ink` di tiap `theme.css` (hijau tua, bukan hijau resmi WhatsApp yang gagal kontras dengan teks putih), dengan pasangan baru di `npm run theme:contrast`.
+- `App\Support\WhatsAppNumber`: satu-satunya tempat normalisasi nomor (buang karakter non-angka, `0812…` dan `+62 812…` menjadi `62812…`, tautan `https://wa.me/<nomor>`). `SiteContext` mengirim `contact.whatsapp` (`number`, `url`, `display`).
+- Halaman Pengaturan: isian `contact.phone` kini berlabel **Nomor WhatsApp** dengan teks bantuan, dan memberi peringatan bila nomor yang tersimpan bukan nomor seluler (mis. telepon rumah dari data lama).
+
+### Diubah
+
+- **Widget aksesibilitas pindah ke kiri bawah** di situs publik (kanan bawah dipakai tombol WhatsApp). Tombol dan panel kini memakai `env(safe-area-inset-*)`. Paket `@moso/a11y-widget` tetap bawaan `bottom-right` untuk aplikasi lain.
+- Tautan kontak di header, footer, menu ponsel, PPID, dan layanan memakai komponen bersama `Core/ContactPhone.vue`: nomor WhatsApp membuka `wa.me` di tab baru dengan ikon WhatsApp; nomor lama yang bukan nomor seluler tetap tampil sebagai teks dan tautan `tel:` seperti sebelumnya.
+- Footer keempat tema diberi ruang bawah agar baris hak cipta dan versi tidak tertutup dua tombol sudut di layar sempit.
+- Isian nomor kini divalidasi saat disimpan (hanya bila nilainya diubah, sehingga nomor lama non-WhatsApp tidak memblokir penyimpanan pengaturan lain). Key tetap `contact.phone`: tidak ada migrasi data.
+
 ## [4.0.0] - 2026-12-13
 
 ### Diubah

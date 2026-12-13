@@ -21,7 +21,17 @@ export type SiteContext = {
     };
     contact: {
         address: string | null;
+        /** Isian "Nomor WhatsApp" (key `contact.phone`) apa adanya; bisa berupa telepon rumah dari data lama. */
         phone: string | null;
+        /** Nomor seluler yang sudah dinormalkan server; null bila kosong atau bukan nomor WhatsApp. */
+        whatsapp: {
+            /** Format internasional tanpa plus, mis. "6281234567890". */
+            number: string;
+            /** Tautan https://wa.me/<nomor>. */
+            url: string;
+            /** Tulisan pengelola untuk ditampilkan. */
+            display: string;
+        } | null;
         email: string | null;
         /** Jam layanan, mis. "Senin–Jumat 07.30–16.00". */
         hours: string | null;

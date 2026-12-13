@@ -8,14 +8,15 @@ export const WIDGET_STYLES = `
     all: initial;
     position: fixed;
     z-index: 2147483000;
-    right: 16px;
-    bottom: 16px;
+    /* max() menjaga jarak 16px, dan menjauhi poni atau garis layar bila ada (env bernilai 0 bila tidak ada). */
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
     color: #111827;
     font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
     --accent: var(--a11y-accent, #1e3a8a);
     --accent-text: var(--a11y-accent-text, #ffffff);
 }
-:host([position="bottom-left"]) { right: auto; left: 16px; }
+:host([position="bottom-left"]) { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
@@ -182,11 +183,11 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #374151; }
 @media (max-width: 479px) {
     .panel {
         position: fixed;
-        left: 8px;
-        right: 8px;
-        bottom: 80px;
+        left: max(8px, env(safe-area-inset-left, 0px));
+        right: max(8px, env(safe-area-inset-right, 0px));
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
         width: auto;
-        max-height: calc(100vh - 104px);
+        max-height: calc(100vh - 104px - env(safe-area-inset-bottom, 0px));
     }
 }
 

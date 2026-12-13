@@ -308,3 +308,27 @@ describe('speech', () => {
         ).toBe(false);
     });
 });
+
+describe('position', () => {
+    it('opens the panel on the left when mounted bottom-left, and respects the safe area', () => {
+        const widget = mount({ position: 'bottom-left' });
+        const css = shadow(widget).querySelector('style')?.textContent ?? '';
+
+        expect(widget.getAttribute('position')).toBe('bottom-left');
+        // Tombol di kiri bawah dan panel menempel di sisi kiri, bukan kanan.
+        expect(css).toMatch(
+            /:host\(\[position="bottom-left"\]\)\s*\{[^}]*left:\s*max\(16px,\s*env\(safe-area-inset-left/,
+        );
+        expect(css).toMatch(
+            /:host\(\[position="bottom-left"\]\)\s*\.panel\s*\{[^}]*left:\s*0/,
+        );
+        // Jarak dari tepi bawah dan panel di ponsel tidak tertutup garis gestur.
+        expect(css).toContain('env(safe-area-inset-bottom');
+    });
+
+    it('stays bottom-right by default for other apps that embed the package', () => {
+        const widget = mount();
+
+        expect(widget.hasAttribute('position')).toBe(false);
+    });
+});

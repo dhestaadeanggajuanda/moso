@@ -9,6 +9,7 @@
  * Kerangka semua halaman situs publik: skip link, header, isi, dan footer.
  * `heading` diisi bila halaman tidak punya banner, supaya tetap ada judul h1.
  */
+import WhatsAppFloat from '@/Core/WhatsAppFloat.vue';
 import type { SiteContext } from '@/types/site';
 import SiteFooter from '../Partials/SiteFooter.vue';
 import SiteHeader from '../Partials/SiteHeader.vue';
@@ -65,5 +66,8 @@ defineProps<{
         </main>
 
         <SiteFooter :site="site" />
+
+        <!-- Kanan bawah; widget aksesibilitas ada di kiri bawah. -->
+        <WhatsAppFloat :contact="site.contact" />
     </div>
 </template>

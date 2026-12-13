@@ -60,6 +60,9 @@ const COMMON = [
     ['mc', 'mc-soft', 4.5],
     ['ok', 'ok-soft', 4.5],
     ['ok', 'canvas', 4.5],
+    // Tombol WhatsApp mengambang: ikon di atas hijau, dan hijau di atas halaman (>= 3:1)
+    ['wa-ink', 'wa', 4.5],
+    ['wa', 'canvas', 3],
     ['gold-700', 'canvas', 4.5],
     // Angka Kunci: nilai besar di kartu putih, serta ikon blok (hiasan, >= 3:1)
     ['brand-900', 'canvas', 4.5],
@@ -128,6 +131,8 @@ const THEME_PAIRS = {
         ['brand-950', 'gold-400', 4.5],
         // Cincin fokus: emas dan hitam ulin di atas bidang terang maupun gelap
         ['gold-400', 'malam', 3],
+        // Tombol WhatsApp di atas halaman Mode Malam
+        ['wa', 'malam', 3],
         ['brand-950', 'canvas', 3],
         ['brand-950', 'paper', 3],
         // Hiasan penting (ikon pilar) di atas chip pucat

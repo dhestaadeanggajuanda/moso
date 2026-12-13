@@ -13,7 +13,6 @@ import {
     ListOrdered,
     Megaphone,
     Package,
-    Phone,
     Timer,
     Wallet,
 } from '@lucide/vue';
@@ -23,18 +22,13 @@ import { formatDate } from '../Partials/format';
 import OrnamentKisi from '../Partials/OrnamentKisi.vue';
 import OrnamentOmbak from '../Partials/OrnamentOmbak.vue';
 import SiteLink from '../Partials/SiteLink.vue';
+import ContactPhone from '@/Core/ContactPhone.vue';
 
 const props = defineProps<{
     service: PublicService;
     indexUrl: string;
     site: SiteContext;
 }>();
-
-const phoneHref = computed(() =>
-    props.site.contact.phone
-        ? `tel:${props.site.contact.phone.replace(/[^\d+]/g, '')}`
-        : null,
-);
 </script>
 
 <template>
@@ -187,16 +181,12 @@ const phoneHref = computed(() =>
                                         aria-hidden="true"
                                     />
                                 </SiteLink>
-                                <a
-                                    v-if="phoneHref"
-                                    :href="phoneHref"
+                                <ContactPhone
+                                    :contact="site.contact"
+                                    icon-class="size-4"
+                                    named
                                     class="text-brand-700 ring-line hover:ring-brand-300 inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-bold ring-1"
-                                >
-                                    <Phone class="size-4" aria-hidden="true" />
-                                    <span class="tabular-nums">{{
-                                        site.contact.phone
-                                    }}</span>
-                                </a>
+                                />
                             </div>
                         </div>
 

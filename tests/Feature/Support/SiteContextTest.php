@@ -44,3 +44,19 @@ it('passes the running moso version to the theme', function () {
     expect(siteContext()['version'])->toBe($packageVersion)
         ->and($packageVersion)->toMatch('/^\d+\.\d+\.\d+/');
 });
+
+it('derives the WhatsApp link from the legacy contact.phone setting', function (?string $phone, ?array $expected) {
+    $settings = app(Settings::class);
+    $settings->put('contact.phone', $phone);
+
+    $site = siteContext();
+
+    expect($site['contact']['whatsapp'])->toBe($expected)
+        ->and($site['contact']['phone'])->toBe($phone);
+})->with([
+    'nomor lama 08xx' => ['081234567890', ['number' => '6281234567890', 'url' => 'https://wa.me/6281234567890', 'display' => '081234567890']],
+    'format internasional' => ['+62 812 3456 7890', ['number' => '6281234567890', 'url' => 'https://wa.me/6281234567890', 'display' => '+62 812 3456 7890']],
+    'telepon rumah tetap sebagai teks' => ['(0562) 631234', null],
+    'kosong' => ['', null],
+    'belum diatur' => [null, null],
+]);
