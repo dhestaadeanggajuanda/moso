@@ -74,6 +74,7 @@
             "npm run types:check",
             "npm run idds:check",
             "npm run theme:contrast",
+            "npm run test:js",
             "npm run test:widget",
             "@test"
         ],

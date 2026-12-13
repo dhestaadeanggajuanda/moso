@@ -4,6 +4,17 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+### Ditambahkan
+
+- **Urutan item di inspector Page Builder** kini bisa diatur (tombol Naik, Turun, Hapus) di semua blok yang punya daftar item: Akses Cepat, Angka Kunci, dan misi di Profil Pimpinan (sebelumnya tidak bisa diurut), serta Tautan Terkait, Galeri Foto, FAQ, dan Banner Bergeser (sebelumnya masing-masing punya salinan sendiri dengan label berbeda).
+- Satu pola bersama: `useListEditor`, `ListItemActions.vue`, dan `ListAddButton.vue` di `resources/js/Builder`. Nama tombol menyebut jenis, posisi, dan jumlah ("Naikkan tautan 2 dari 5"), tombol nonaktif di ujung daftar, tinggi 40 px, dan muat di panel pengaturan 20 rem maupun panel geser di ponsel.
+- Setiap perubahan diumumkan ke pembaca layar ("Tautan 2 dipindah ke posisi 1 dari 5."). Fokus keyboard ikut item yang dipindah (beralih ke tombol arah sebaliknya saat item sampai di ujung), pindah ke isian item baru setelah Tambah, dan ke item di sekitarnya setelah Hapus. Petunjuk "3 dari 12 tautan" di bawah tombol Tambah menjelaskan batasnya.
+- Tes: Vitest untuk logika urutan dan composable (`npm run test:js`, ikut `composer ci:check`), dan Pest yang mengunci bahwa server menyimpan urutan item persis seperti dikirim untuk ketujuh jenis blok.
+
+### Diubah
+
+- Item daftar di inspector memakai kunci stabil, bukan nomor urut, sehingga isian dan fokus ikut item saat dipindah.
+
 ## [4.1.0] - 2026-12-14
 
 ### Ditambahkan

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import ListAddButton from '@/Builder/inspectors/ListAddButton.vue';
+import ListItemActions from '@/Builder/inspectors/ListItemActions.vue';
+import { useListEditor } from '@/Builder/useListEditor';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,22 +31,21 @@ const iconOptions: { value: AngkaKunciIcon; label: string }[] = [
 const store = useBuilderStore();
 const block = computed(() => store.selected as PageBlock<'AngkaKunci'>);
 
-function addItem(): void {
-    block.value.props.items.push({
+const { root, keys, canRemove, add, remove, move } = useListEditor({
+    list: () => block.value.props.items,
+    create: () => ({
         value: '',
         label: '',
         description: null,
-        icon: 'data',
-    });
-}
-
-function removeItem(index: number): void {
-    block.value.props.items.splice(index, 1);
-}
+        icon: 'data' as const,
+    }),
+    noun: 'angka',
+    max: MAX_ITEMS,
+});
 </script>
 
 <template>
-    <div class="grid gap-4">
+    <div ref="root" class="grid gap-4">
         <div class="grid gap-1.5">
             <Label for="angka-title">Judul blok (opsional)</Label>
             <Input
@@ -70,7 +72,8 @@ function removeItem(index: number): void {
 
         <fieldset
             v-for="(item, index) in block.props.items"
-            :key="index"
+            :key="keys[index]"
+            data-list-item
             class="grid gap-2 rounded-md border p-3"
         >
             <legend class="px-1 text-sm font-medium">
@@ -122,28 +125,23 @@ function removeItem(index: number): void {
                 </NativeSelect>
                 <InputError :message="errors[`items.${index}.icon`]" />
             </div>
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                class="justify-self-start"
-                :disabled="block.props.items.length <= 1"
-                @click="removeItem(index)"
-            >
-                Hapus angka {{ index + 1 }}
-            </Button>
+            <ListItemActions
+                noun="angka"
+                :index="index"
+                :count="block.props.items.length"
+                :can-remove="canRemove()"
+                @move="move(index, $event)"
+                @remove="remove(index)"
+            />
         </fieldset>
 
         <InputError :message="errors.items" />
 
-        <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            :disabled="block.props.items.length >= MAX_ITEMS"
-            @click="addItem"
-        >
-            Tambah angka
-        </Button>
+        <ListAddButton
+            noun="angka"
+            :count="block.props.items.length"
+            :max="MAX_ITEMS"
+            @add="add"
+        />
     </div>
 </template>

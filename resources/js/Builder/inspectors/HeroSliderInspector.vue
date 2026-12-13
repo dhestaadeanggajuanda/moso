@@ -3,6 +3,9 @@ import { usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { useBlockImageUpload } from '@/Builder/useBlockImageUpload';
 import MediaPicker from '@/components/admin/MediaPicker.vue';
+import ListAddButton from '@/Builder/inspectors/ListAddButton.vue';
+import ListItemActions from '@/Builder/inspectors/ListItemActions.vue';
+import { useListEditor } from '@/Builder/useListEditor';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +26,20 @@ const MAX_SLIDES = 5;
 
 const store = useBuilderStore();
 const block = computed(() => store.selected as PageBlock<'HeroSlider'>);
+
+const { root, keys, canRemove, add, remove, move } = useListEditor({
+    list: () => block.value.props.slides,
+    create: () => ({
+        heading: '',
+        subheading: null,
+        cta_label: null,
+        cta_url: null,
+        image_path: null,
+        image_alt: null,
+    }),
+    noun: 'slide',
+    max: MAX_SLIDES,
+});
 
 const { http: upload, upload: uploadImage } = useBlockImageUpload(
     () => props.pageId,
@@ -82,39 +99,14 @@ function pickFromLibrary(item: MediaItem): void {
             item.alt ?? (altFromFileName(item.name ?? '') || null);
     }
 }
-
-function addSlide(): void {
-    block.value.props.slides.push({
-        heading: '',
-        subheading: null,
-        cta_label: null,
-        cta_url: null,
-        image_path: null,
-        image_alt: null,
-    });
-}
-
-function removeSlide(index: number): void {
-    block.value.props.slides.splice(index, 1);
-}
-
-function moveSlide(index: number, direction: -1 | 1): void {
-    const slides = block.value.props.slides;
-    const target = index + direction;
-
-    if (target < 0 || target >= slides.length) {
-        return;
-    }
-
-    [slides[index], slides[target]] = [slides[target], slides[index]];
-}
 </script>
 
 <template>
-    <div class="grid gap-4">
+    <div ref="root" class="grid gap-4">
         <fieldset
             v-for="(slide, index) in block.props.slides"
-            :key="index"
+            :key="keys[index]"
+            data-list-item
             class="grid gap-2 rounded-md border p-3"
         >
             <legend class="px-1 text-sm font-medium">
@@ -224,48 +216,24 @@ function moveSlide(index: number, direction: -1 | 1): void {
                 </div>
             </div>
 
-            <div class="flex flex-wrap gap-1">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    :disabled="index === 0"
-                    @click="moveSlide(index, -1)"
-                >
-                    Naik
-                </Button>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    :disabled="index === block.props.slides.length - 1"
-                    @click="moveSlide(index, 1)"
-                >
-                    Turun
-                </Button>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    :disabled="block.props.slides.length <= 1"
-                    @click="removeSlide(index)"
-                >
-                    Hapus slide {{ index + 1 }}
-                </Button>
-            </div>
+            <ListItemActions
+                noun="slide"
+                :index="index"
+                :count="block.props.slides.length"
+                :can-remove="canRemove()"
+                @move="move(index, $event)"
+                @remove="remove(index)"
+            />
         </fieldset>
 
         <InputError :message="errors.slides" />
 
-        <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            :disabled="block.props.slides.length >= MAX_SLIDES"
-            @click="addSlide"
-        >
-            Tambah slide
-        </Button>
+        <ListAddButton
+            noun="slide"
+            :count="block.props.slides.length"
+            :max="MAX_SLIDES"
+            @add="add"
+        />
 
         <label class="flex min-h-6 items-center gap-2 text-sm">
             <input

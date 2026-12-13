@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BlockImageField from '@/Builder/inspectors/BlockImageField.vue';
+import ListAddButton from '@/Builder/inspectors/ListAddButton.vue';
+import ListItemActions from '@/Builder/inspectors/ListItemActions.vue';
+import { useListEditor } from '@/Builder/useListEditor';
 import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,17 +22,18 @@ const MAX_MISSIONS = 10;
 const store = useBuilderStore();
 const block = computed(() => store.selected as PageBlock<'ProfilPimpinan'>);
 
-function addMission(): void {
-    block.value.props.missions.push('');
-}
-
-function removeMission(index: number): void {
-    block.value.props.missions.splice(index, 1);
-}
+// Misi boleh kosong (min 0), berbeda dari daftar lain yang minimal satu item.
+const { root, keys, canRemove, add, remove, move } = useListEditor({
+    list: () => block.value.props.missions,
+    create: () => '',
+    noun: 'misi',
+    max: MAX_MISSIONS,
+    min: 0,
+});
 </script>
 
 <template>
-    <div class="grid gap-4">
+    <div ref="root" class="grid gap-4">
         <div class="grid gap-1.5">
             <Label for="profil-title">Judul blok (opsional)</Label>
             <Input
@@ -101,12 +104,13 @@ function removeMission(index: number): void {
             <InputError :message="errors.vision" />
         </div>
 
-        <fieldset class="grid gap-2 rounded-md border p-3">
+        <fieldset class="grid gap-3 rounded-md border p-3">
             <legend class="px-1 text-sm font-medium">Misi</legend>
             <div
                 v-for="(_, index) in block.props.missions"
-                :key="index"
-                class="grid gap-1.5"
+                :key="keys[index]"
+                data-list-item
+                class="grid gap-1.5 rounded-md border p-3"
             >
                 <Label :for="`profil-mission-${index}`">
                     Misi {{ index + 1 }}
@@ -119,26 +123,22 @@ function removeMission(index: number): void {
                     :aria-invalid="!!errors[`missions.${index}`]"
                 />
                 <InputError :message="errors[`missions.${index}`]" />
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    class="justify-self-start"
-                    @click="removeMission(index)"
-                >
-                    Hapus misi {{ index + 1 }}
-                </Button>
+                <ListItemActions
+                    noun="misi"
+                    :index="index"
+                    :count="block.props.missions.length"
+                    :can-remove="canRemove()"
+                    @move="move(index, $event)"
+                    @remove="remove(index)"
+                />
             </div>
             <InputError :message="errors.missions" />
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                :disabled="block.props.missions.length >= MAX_MISSIONS"
-                @click="addMission"
-            >
-                Tambah misi
-            </Button>
+            <ListAddButton
+                noun="misi"
+                :count="block.props.missions.length"
+                :max="MAX_MISSIONS"
+                @add="add"
+            />
         </fieldset>
     </div>
 </template>

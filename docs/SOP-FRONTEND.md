@@ -134,6 +134,6 @@ Ikuti langkah di panduan arsitektur (`.ai/guidelines/moso-architecture.md`, bagi
 1. Kelas blok di `app/Services/PageBuilder/Blocks` (turunan `AbstractBlock`, nilai bawaan di `defaults()`).
 2. Daftarkan di `BlockRegistry::BLOCKS`.
 3. Tipe props dan data di `resources/js/types/blocks.ts`.
-4. Ikon dan ringkasan di `resources/js/Builder/blockDefinitions.ts`, inspector di `resources/js/Builder/inspectors`.
+4. Ikon dan ringkasan di `resources/js/Builder/blockDefinitions.ts`, inspector di `resources/js/Builder/inspectors`. Bila inspector punya **daftar item** (tautan, foto, pertanyaan, dan sebagainya), pakai pola bersama, jangan menulis ulang tombol naik/turun/hapus: `useListEditor` (`resources/js/Builder/useListEditor.ts`: tambah, hapus, pindah, batas, kunci stabil per item, fokus, dan pengumuman layar), `ListItemActions.vue` (tombol Naik/Turun/Hapus 40 px, nama aksesibel menyebut jenis dan posisi), dan `ListAddButton.vue`. Pasang `ref="root"` pada pembungkus inspector, `data-list-item` dan `:key="keys[index]"` pada tiap item. Contoh terpendek: `FaqInspector.vue`; daftar yang boleh kosong: misi di `ProfilPimpinanInspector.vue` (`min: 0`).
 5. Komponen tema `Themes/{Tema}/Components/{type}.vue` dengan komentar peringatan magang dan `defineProps` bertipe ketat.
 6. Tes: validasi props, hidrasi data, dan penyimpanan lewat Page Builder.

@@ -17,6 +17,7 @@
         "idds:subset": "node scripts/idds-subset.mjs",
         "idds:check": "node scripts/idds-subset.mjs --check",
         "theme:contrast": "node scripts/theme-contrast.mjs",
+        "test:js": "vitest run --config vitest.config.ts",
         "test:widget": "npm run test --workspace=@moso/a11y-widget",
         "build:widget": "npm run build --workspace=@moso/a11y-widget"
     },
