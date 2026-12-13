@@ -20,7 +20,7 @@ Tema publik berbasis INA Digital Design System (IDDS) dengan nuansa Kota Singkaw
 | `idds.css`               | **Dihasilkan**, jangan diedit tangan: `npm run idds:subset`. Subset IDDS (token + komponen yang dipakai).                      |
 | `Layouts/SiteLayout.vue` | Kerangka halaman: skip link, header, isi, ombak, footer. Memasang `data-theme="light"` untuk token IDDS.                       |
 | `Components/`            | Satu komponen per tipe blok Page Builder, namanya sama dengan `type` blok (10 komponen).                                       |
-| `Views/`                 | Berita (indeks dan detail), layanan (daftar dan detail), PPID, E-SAKIP.                                                        |
+| `Views/`                 | Berita (indeks dan detail), layanan (daftar dan detail), PPID, E-SAKIP, dan halaman galat (404, 403, 429, 500, 503).           |
 | `Partials/`              | Header, footer, kartu, badge sumber, format tanggal WIB, ornamen (`Ornament*.vue`), dan direktif gerak `reveal.ts`.            |
 
 ## Aturan singkat

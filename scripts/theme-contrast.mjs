@@ -94,6 +94,48 @@ const THEME_PAIRS = {
         ['lampion-700', 'lampion-50', 4.5],
         ['gold-400', 'brand-950', 3],
     ],
+    TemaTidayu: [
+        // Kartu putih (paper) di atas latar gading
+        ['ink', 'paper', 4.5],
+        ['ink-muted', 'paper', 4.5],
+        ['brand-700', 'paper', 4.5],
+        ['brand-950', 'paper', 4.5],
+        ['gold-700', 'paper', 4.5],
+        ['gold-700', 'mist', 4.5],
+        ['zamrud-700', 'paper', 4.5],
+        ['zamrud-700', 'canvas', 4.5],
+        ['zamrud-700', 'zamrud-50', 4.5],
+        ['terakota-700', 'paper', 4.5],
+        ['terakota-700', 'terakota-50', 4.5],
+        ['brand-700', 'brand-50', 4.5],
+        // Tombol utama (teks putih di merah lampion) dan teks di bidang gading
+        ['paper', 'brand-700', 4.5],
+        ['paper', 'brand-800', 4.5],
+        ['canvas', 'brand-700', 4.5],
+        // Mode Malam Festival, strip header, dan bidang gelap (ulin)
+        ['canvas', 'malam', 4.5],
+        ['paper', 'malam', 4.5],
+        ['canvas', 'malam-2', 4.5],
+        ['gold-300', 'malam', 4.5],
+        ['gold-300', 'malam-2', 4.5],
+        ['gold-300', 'malam-3', 4.5],
+        ['gold-400', 'malam', 4.5],
+        ['canvas', 'brand-950', 4.5],
+        ['gold-300', 'brand-950', 4.5],
+        ['gold-200', 'brand-950', 4.5],
+        // Tombol dan chip aktif
+        ['canvas', 'brand-950', 4.5],
+        ['brand-950', 'gold-400', 4.5],
+        // Cincin fokus: emas dan hitam ulin di atas bidang terang maupun gelap
+        ['gold-400', 'malam', 3],
+        ['brand-950', 'canvas', 3],
+        ['brand-950', 'paper', 3],
+        // Hiasan penting (ikon pilar) di atas chip pucat
+        ['brand-700', 'brand-100', 3],
+        ['terakota-700', 'terakota-100', 3],
+        ['zamrud-700', 'zamrud-100', 3],
+        ['gold-700', 'gold-100', 4.5],
+    ],
     TemaLangit: [
         // Ikon dan tautan di bidang langit
         ['brand-600', 'canvas', 3],

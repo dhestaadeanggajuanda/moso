@@ -30,6 +30,7 @@ return [
         'TemaModern' => ['jakarta'],
         'TemaSingkawang' => ['jakarta'],
         'TemaLangit' => ['jakarta'],
+        'TemaTidayu' => ['jakarta', 'playfair'],
     ],
 
     /*
@@ -47,6 +48,10 @@ return [
         'TemaLangit' => [
             'label' => 'Langit',
             'description' => 'Biru langit yang cerah dengan aksen kuning, ikon di setiap bagian, dan animasi halus. Ringan dan ramah dibaca.',
+        ],
+        'TemaTidayu' => [
+            'label' => 'Singkawang TIDAYU',
+            'description' => 'Harmoni Tionghoa, Dayak, dan Melayu: putih gading, merah lampion, emas, dan zamrud dengan judul serif editorial serta Mode Malam Festival.',
         ],
     ],
 

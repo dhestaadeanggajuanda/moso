@@ -45,6 +45,14 @@ export default defineConfig({
                     preload: [{ weight: 400 }, { weight: 700 }],
                     fallbacks: ['system-ui', 'sans-serif'],
                 }),
+                // TemaTidayu: judul editorial (config/themes.php → fonts).
+                bunny('Playfair Display', {
+                    alias: 'playfair',
+                    weights: [600, 700],
+                    styles: ['normal', 'italic'],
+                    preload: [{ weight: 700, style: 'normal' }],
+                    fallbacks: ['Georgia', 'serif'],
+                }),
             ],
         }),
         inertia(),

@@ -12,13 +12,13 @@ Tema publik ketiga moso: biru langit yang cerah dengan aksen kuning matahari, su
 
 ## Isi folder
 
-| Folder / file            | Isi                                                                                                                                    |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme.css`              | Token desain (`@theme` Tailwind 4), gaya dasar, dan gerak (`lg-*`, `[data-reveal]`). Hanya diubah lewat review.                        |
-| `Layouts/SiteLayout.vue` | Kerangka halaman: skip link, header lengket, isi, tepi awan, footer.                                                                   |
-| `Components/`            | Satu komponen per tipe blok Page Builder, namanya sama dengan `type` blok (10 komponen).                                               |
-| `Views/`                 | Berita (indeks dan detail, dengan tombol bagikan), layanan (daftar dan detail), PPID, E-SAKIP.                                         |
-| `Partials/`              | Header, footer, kartu, badge sumber, format tanggal WIB, hiasan (`HeroDekor.vue`, `OrnamentAwan.vue`), dan direktif gerak `reveal.ts`. |
+| Folder / file            | Isi                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme.css`              | Token desain (`@theme` Tailwind 4), gaya dasar, dan gerak (`lg-*`, `[data-reveal]`). Hanya diubah lewat review.                             |
+| `Layouts/SiteLayout.vue` | Kerangka halaman: skip link, header lengket, isi, tepi awan, footer.                                                                        |
+| `Components/`            | Satu komponen per tipe blok Page Builder, namanya sama dengan `type` blok (10 komponen).                                                    |
+| `Views/`                 | Berita (indeks dan detail, dengan tombol bagikan), layanan (daftar dan detail), PPID, E-SAKIP, dan halaman galat (404, 403, 429, 500, 503). |
+| `Partials/`              | Header, footer, kartu, badge sumber, format tanggal WIB, hiasan (`HeroDekor.vue`, `OrnamentAwan.vue`), dan direktif gerak `reveal.ts`.      |
 
 ## Aturan singkat
 

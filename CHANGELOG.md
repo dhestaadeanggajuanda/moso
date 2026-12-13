@@ -4,6 +4,22 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [3.20.0] - 2026-12-13
+
+### Diperbaiki
+
+- **Halaman galat situs publik tidak mengikuti tema terpilih.** Alamat yang tidak ada (404), akses ditolak (403), terlalu banyak permintaan (429), galat server (500), dan pemeliharaan (503) tampil sebagai halaman polos bawaan Laravel ("Not Found") tanpa header, footer, font, dan warna tema. Lebih buruk, saat pengunjung mengeklik tautan internal ke halaman yang tidak ada, Inertia menampilkan halaman galat itu sebagai **modal HTML mentah** di atas halaman. Kini galat-galat itu dirender tema terpilih (`site/Error` dan `Views/ErrorPage` di tiap tema), dengan kode status HTTP yang benar, `Retry-After` pada 429, `noindex`, dan tautan kembali ke beranda, berita, dan layanan; pada 429 dan 5xx ada tombol "Muat ulang halaman". Panel admin, login, pengaturan akun, API, dan permintaan JSON tetap memakai penanganan bawaan, begitu pula galat server saat `APP_DEBUG=true` (agar jejak tumpukan tetap terlihat). Bila tema tidak bisa dirender (mis. database mati saat galat 500), yang tampil tetap halaman bawaan.
+
+### Diubah
+
+- **Setiap tema wajib menyediakan `Views/ErrorPage.vue`** (diperiksa `ThemeCompletenessTest`); tema pihak ketiga yang belum menyediakannya tetap aman karena `site/Error` punya tampilan cadangan.
+
+### Ditambahkan
+
+- **TemaTidayu ("Singkawang TIDAYU")** (`resources/js/Themes/TemaTidayu`): tema publik keempat bernuansa warisan Tionghoa, Dayak, dan Melayu. Putih gading hangat dengan merah lampion (#B91C1C), emas (#D97706), hijau zamrud (#047857), dan hitam kayu ulin (#1C1917); judul serif Playfair Display (self-host) dan isi Plus Jakarta Sans. Header kaca lengket dengan garis tiga warna, menu ponsel, dan tombol **Mode Malam Festival** yang mengubah hero menjadi suasana malam lampion dengan aura emas (disimpan di peramban, mati di `prefers-reduced-motion`). Hero berkomposisi SVG inline (lampion dan Awan Larat, perisai Talawang, Pucuk Rebung), pembatas manik-manik Dayak dan Pucuk Rebung songket, enam ilustrasi vektor pengganti foto di kartu berita, kartu akses cepat sebagai "tiga pilar" dengan aksen bergilir, dan Profil Pimpinan sebagai bidang gelap editorial dengan visi berupa kutipan. Interaksi: foto galeri dibuka di dialog aksesibel (Esc dan klik di luar menutup, fokus kembali) dan chip saring biaya (Semua, Gratis, Berbayar) di daftar layanan. Semua 17 blok Page Builder, halaman berita, layanan, PPID, dan E-SAKIP tersedia. Kontras 67 pasangan warna lolos `npm run theme:contrast -- TemaTidayu`, axe WCAG 2.2 AA bersih di mode siang dan malam. Bukan tema bawaan: aktifkan lewat `VITE_THEMES=TemaModern,TemaTidayu` (tema pertama = bawaan), build ulang image, lalu pilih di **Pengaturan situs → Tema situs** atau per halaman. Dokumen: `docs/DESIGN-TIDAYU.md`.
+- Font **Playfair Display** didaftarkan di `vite.config.ts` (alias `playfair`) dan `config/themes.php`; hanya dimuat di situs yang memakai TemaTidayu.
+- `npm run theme:contrast -- TemaTidayu`: pasangan kontras khusus TemaTidayu (kartu putih, Mode Malam, emas untuk teks).
+
 ## [3.19.0] - 2026-12-12
 
 ### Diperbaiki

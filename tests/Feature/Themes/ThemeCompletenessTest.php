@@ -18,8 +18,8 @@ function themeFolders(): array
     return array_map('basename', glob(themesRoot().'/*', GLOB_ONLYDIR));
 }
 
-it('has at least the three bundled themes', function () {
-    expect(themeFolders())->toContain('TemaModern', 'TemaSingkawang', 'TemaLangit');
+it('has at least the four bundled themes', function () {
+    expect(themeFolders())->toContain('TemaModern', 'TemaSingkawang', 'TemaLangit', 'TemaTidayu');
 });
 
 it('provides a component for every block type', function (string $theme) {
@@ -41,6 +41,7 @@ it('provides the layout, views, and stylesheet', function (string $theme) {
         'Views/ServiceShow.vue',
         'Views/PpidIndex.vue',
         'Views/SakipIndex.vue',
+        'Views/ErrorPage.vue',
     ] as $file) {
         expect(is_file(themesRoot()."/{$theme}/{$file}"))
             ->toBeTrue("{$theme} tidak punya {$file}");

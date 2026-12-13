@@ -1,0 +1,524 @@
+/*
+ * TemaTidayu ("Singkawang TIDAYU"): tema publik keempat. Warisan budaya
+ * Tionghoa, Dayak, dan Melayu dalam satu bahasa visual editorial: putih gading
+ * hangat, merah lampion, emas, hijau zamrud, dan hitam kayu ulin.
+ *
+ * Warna, font, radius, dan bayangan didefinisikan SEKALI di sini. Komponen
+ * memakai token ini lewat class Tailwind (bg-brand-700, text-ink-muted, ...),
+ * tidak pernah dengan kode warna hex langsung. Kontras setiap pasangan teks
+ * dan latar dijaga `npm run theme:contrast -- TemaTidayu` (>= 4.5:1).
+ *
+ * Peran warna (nama token sengaja sama dengan tema lain agar pasangan kontras
+ * bersama tetap berlaku):
+ *   brand-*    Merah Lampion, Tionghoa. brand-700 = #B91C1C. brand-950 = hitam ulin.
+ *   gold-*     Emas Kejayaan. gold-600 = #D97706 (hanya bidang dan hiasan; teks
+ *              emas memakai gold-700, karena emas terang tidak lolos 4.5:1).
+ *   zamrud-*   Hijau Zamrud, Melayu. zamrud-700 = #047857.
+ *   terakota-* Terakota, Dayak (aksen pendamping hitam ulin).
+ *   canvas     Putih gading #FAF8F5, latar halaman. paper = putih kartu.
+ *   malam-*    Latar Mode Malam Festival.
+ */
+@import 'tailwindcss' source(none);
+
+/* Hanya file tema ini dan renderer publik yang dipindai, bukan panel admin. */
+@source './';
+@source '../../Core';
+@source '../../pages/site';
+
+/* `malam:` = di dalam <html data-festival="malam"> (tombol Mode Malam Festival). */
+@custom-variant malam (&:where([data-festival='malam'], [data-festival='malam'] *));
+
+@theme {
+    /* Playfair Display (judul) dan Plus Jakarta Sans (isi): self-host lewat opsi fonts di vite.config.ts (@fonts). */
+    --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+    --font-serif:
+        var(--font-playfair), 'Playfair Display', Georgia, 'Times New Roman',
+        serif;
+
+    /* Merah Lampion (Tionghoa): tombol utama, tautan, dan penanda. */
+    --color-brand-50: oklch(0.971 0.013 17.4);
+    --color-brand-100: oklch(0.936 0.031 17.7);
+    --color-brand-200: oklch(0.885 0.059 18.3);
+    --color-brand-300: oklch(0.808 0.103 19.6);
+    --color-brand-400: oklch(0.711 0.166 22.2);
+    --color-brand-500: oklch(0.637 0.208 25.3);
+    --color-brand-600: oklch(0.577 0.215 27.3);
+    --color-brand-700: oklch(0.505 0.19 27.5);
+    --color-brand-800: oklch(0.444 0.161 26.9);
+    --color-brand-900: oklch(0.396 0.133 25.7);
+    /* Hitam arang kayu ulin (Dayak): judul, bidang gelap, dan struktur. */
+    --color-brand-950: oklch(0.216 0.006 56);
+
+    /* Emas Kejayaan: aksen, garis, dan sorot. */
+    --color-gold-100: oklch(0.962 0.058 95.6);
+    --color-gold-200: oklch(0.924 0.115 95.7);
+    --color-gold-300: oklch(0.879 0.153 91.6);
+    --color-gold-400: oklch(0.837 0.164 84.4);
+    --color-gold-500: oklch(0.769 0.165 70.1);
+    --color-gold-600: oklch(0.666 0.157 58.3);
+    --color-gold-700: oklch(0.473 0.125 46.2);
+
+    /* Hijau Zamrud (Melayu pesisir). */
+    --color-zamrud-50: oklch(0.979 0.021 166.1);
+    --color-zamrud-100: oklch(0.95 0.051 163.1);
+    --color-zamrud-200: oklch(0.905 0.089 164.2);
+    --color-zamrud-300: oklch(0.845 0.13 165);
+    --color-zamrud-400: oklch(0.773 0.153 163.2);
+    --color-zamrud-500: oklch(0.696 0.149 162.5);
+    --color-zamrud-600: oklch(0.596 0.127 163.2);
+    --color-zamrud-700: oklch(0.508 0.105 165.6);
+    --color-zamrud-800: oklch(0.432 0.086 166.9);
+    --color-zamrud-900: oklch(0.378 0.073 168.9);
+
+    /* Terakota (Dayak): pendamping hitam ulin. */
+    --color-terakota-50: oklch(0.98 0.016 73.7);
+    --color-terakota-100: oklch(0.954 0.037 75.2);
+    --color-terakota-200: oklch(0.901 0.073 70.7);
+    --color-terakota-700: oklch(0.47 0.143 37.3);
+    --color-terakota-800: oklch(0.408 0.116 38.2);
+
+    /* Teks dan bidang. canvas = latar halaman, paper = kartu putih. */
+    --color-ink: oklch(0.216 0.006 56);
+    --color-ink-muted: oklch(0.444 0.01 73.6);
+    --color-canvas: oklch(0.98 0.005 78.3);
+    --color-paper: oklch(1 0 0);
+    --color-mist: oklch(0.959 0.01 81.8);
+    --color-line: oklch(0.923 0.003 0);
+
+    /* Mode Malam Festival: ulin yang hangat dengan cahaya lampion. */
+    --color-malam: oklch(0.216 0.006 56);
+    --color-malam-2: oklch(0.259 0.013 51.6);
+    --color-malam-3: oklch(0.312 0.021 51.9);
+
+    /* Badge sumber berita: berita dinas merah, Media Center zamrud. */
+    --color-local: var(--color-brand-700);
+    --color-local-soft: var(--color-brand-50);
+    --color-mc: var(--color-zamrud-700);
+    --color-mc-soft: var(--color-zamrud-50);
+
+    /* Status. */
+    --color-ok: var(--color-zamrud-700);
+    --color-ok-soft: var(--color-zamrud-50);
+
+    --radius-card: 1.5rem;
+    --radius-control: 0.875rem;
+
+    --shadow-card: 0 10px 30px -12px oklch(0.216 0.006 56 / 0.1);
+    --shadow-raised: 0 20px 40px -14px oklch(0.216 0.006 56 / 0.2);
+    /* Cahaya lampion untuk Mode Malam Festival. */
+    --shadow-glow: 0 0 44px -6px oklch(0.666 0.157 58.3 / 0.4);
+
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+    :root {
+        /*
+         * Motif tipis di latar halaman: belah ketupat, pucuk rebung, dan lingkaran
+         * (warna tanpa token karena berada di dalam data URI; opasitas 5%).
+         */
+        --td-pattern: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23B91C1C' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M40 8 L48 20 L40 32 L32 20 Z'/%3E%3Ccircle cx='40' cy='20' r='3'/%3E%3Cpath d='M0 40 L10 30 L20 40 L10 50 Z'/%3E%3Cpath d='M60 40 L70 30 L80 40 L70 50 Z'/%3E%3Cpath d='M20 72 L40 56 L60 72' stroke='%23047857' stroke-opacity='0.05'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    html {
+        background-color: var(--color-canvas);
+        background-image: var(--td-pattern);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+        scrollbar-color: var(--color-brand-300) var(--color-mist);
+        /* Header lengket: tautan #anchor tidak boleh tertutup. */
+        scroll-padding-top: 7rem;
+        /* Warna aksen widget aksesibilitas (packages/a11y-widget) mengikuti tema. */
+        --a11y-accent: var(--color-brand-700);
+        --a11y-accent-text: var(--color-paper);
+    }
+
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+        background-color: var(--color-brand-700);
+        color: var(--color-paper);
+    }
+
+    input,
+    textarea {
+        caret-color: var(--color-brand-700);
+    }
+
+    a {
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 0.08em;
+    }
+
+    /* Judul editorial: Playfair Display. Isi dan antarmuka tetap Plus Jakarta Sans. */
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-serif);
+        text-wrap: balance;
+    }
+
+    time,
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /*
+     * Fokus keyboard selalu terlihat (WCAG 2.4.7): cincin dua warna, emas di
+     * luar dan hitam ulin di dalam, sehingga kontras di bidang terang maupun gelap.
+     */
+    :focus-visible {
+        outline: 3px solid var(--color-gold-400);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--color-brand-950);
+    }
+}
+
+@layer components {
+    /* Isi HTML dari editor (artikel, blok Teks) yang sudah disanitasi server. */
+    .prose-moso {
+        max-width: 70ch;
+        font-size: 1.0625rem;
+        line-height: 1.75;
+        color: var(--color-ink);
+
+        & > * + * {
+            margin-top: 1em;
+        }
+
+        & h2 {
+            margin-top: 1.7em;
+            font-size: 1.625rem;
+            line-height: 1.25;
+            font-weight: 700;
+            color: var(--color-brand-950);
+        }
+
+        & h3 {
+            margin-top: 1.5em;
+            font-size: 1.3125rem;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--color-brand-950);
+        }
+
+        & h2 + *,
+        & h3 + * {
+            margin-top: 0.6em;
+        }
+
+        & a {
+            color: var(--color-brand-700);
+            font-weight: 600;
+            text-decoration-line: underline;
+
+            &:hover {
+                color: var(--color-brand-900);
+            }
+        }
+
+        & ul,
+        & ol {
+            padding-left: 1.4em;
+        }
+
+        & ul {
+            list-style: disc;
+        }
+
+        & ol {
+            list-style: decimal;
+        }
+
+        & li + li {
+            margin-top: 0.4em;
+        }
+
+        & li::marker {
+            color: var(--color-gold-600);
+        }
+
+        /* Kutipan: serif miring dengan garis emas, seperti sorotan editorial. */
+        & blockquote {
+            border-left: 3px solid var(--color-gold-600);
+            padding-left: 1.25em;
+            color: var(--color-brand-950);
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        & img {
+            border-radius: var(--radius-card);
+            height: auto;
+        }
+
+        & table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            display: block;
+            overflow-x: auto;
+        }
+
+        & th,
+        & td {
+            border-bottom: 1px solid var(--color-line);
+            padding: 0.6em 0.75em;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        & th {
+            background-color: var(--color-mist);
+            font-weight: 700;
+        }
+
+        & hr {
+            border: 0;
+            border-top: 1px solid var(--color-line);
+            margin-block: 1.5em;
+        }
+
+        & strong {
+            font-weight: 700;
+        }
+    }
+
+    /* Permukaan hero: beralih halus antara siang dan Mode Malam Festival. */
+    .td-surface {
+        transition:
+            background-color 0.5s ease,
+            color 0.5s ease,
+            border-color 0.5s ease;
+    }
+
+    /*
+     * Gerak. Hanya transform dan opacity. Konten selalu terlihat tanpa
+     * JavaScript: keadaan awal (`pending`) baru dipasang setelah hidrasi oleh
+     * direktif v-reveal, dan tidak pernah dipasang saat gerak dimatikan.
+     */
+    @keyframes td-rise {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    /* Hanya naik, tanpa memudar: judul hero adalah elemen LCP, dan fade-in menunda LCP. */
+    @keyframes td-lift {
+        from {
+            transform: translateY(12px);
+        }
+        to {
+            transform: none;
+        }
+    }
+
+    @keyframes td-drift {
+        0%,
+        100% {
+            transform: translateX(-14px);
+        }
+        50% {
+            transform: translateX(14px);
+        }
+    }
+
+    @keyframes td-bob {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-6px);
+        }
+    }
+
+    /* Denyut lampion: hanya opacity, supaya ringan di perangkat lemah. */
+    @keyframes td-pulse {
+        0%,
+        100% {
+            opacity: 0.85;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
+    @keyframes td-pop {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    .td-rise {
+        animation: td-rise 0.7s var(--ease-out-expo) both;
+        animation-delay: var(--td-delay, 0ms);
+    }
+
+    .td-lift {
+        animation: td-lift 0.55s var(--ease-out-expo) both;
+    }
+
+    .td-drift {
+        animation: td-drift 16s ease-in-out infinite;
+    }
+
+    .td-drift-slow {
+        animation: td-drift 24s ease-in-out infinite reverse;
+    }
+
+    .td-bob {
+        animation: td-bob 5s ease-in-out infinite;
+    }
+
+    .td-pulse {
+        animation: td-pulse 4s ease-in-out infinite;
+    }
+
+    .td-pop {
+        animation: td-pop 0.2s var(--ease-out-expo) both;
+    }
+
+    /* Kartu yang terangkat saat disorot: dipakai kartu layanan, berita, dan akses cepat. */
+    .td-card {
+        transition:
+            transform 0.35s var(--ease-out-expo),
+            box-shadow 0.35s var(--ease-out-expo);
+
+        &:hover {
+            transform: translateY(-4px);
+        }
+    }
+
+    /* Modal detail: <dialog> bawaan peramban (fokus terkurung, Esc menutup). */
+    dialog.td-dialog {
+        &::backdrop {
+            background-color: oklch(0.216 0.006 56 / 0.72);
+            backdrop-filter: blur(4px);
+        }
+
+        &[open] {
+            animation: td-pop 0.25s var(--ease-out-expo) both;
+        }
+    }
+
+    [data-reveal='pending'] {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    [data-reveal='shown'] {
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity 0.6s var(--ease-out-expo),
+            transform 0.6s var(--ease-out-expo);
+        transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        .td-rise,
+        .td-lift,
+        .td-drift,
+        .td-drift-slow,
+        .td-bob,
+        .td-pulse,
+        .td-pop {
+            animation: none;
+        }
+
+        .td-card:hover {
+            transform: none;
+        }
+
+        [data-reveal] {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
+
+    html[data-a11y-motion='off'] .td-rise,
+    html[data-a11y-motion='off'] .td-lift,
+    html[data-a11y-motion='off'] .td-drift,
+    html[data-a11y-motion='off'] .td-drift-slow,
+    html[data-a11y-motion='off'] .td-bob,
+    html[data-a11y-motion='off'] .td-pulse,
+    html[data-a11y-motion='off'] .td-pop,
+    html[data-a11y-motion='off'] dialog.td-dialog[open] {
+        animation: none;
+    }
+
+    html[data-a11y-motion='off'] .td-card:hover {
+        transform: none;
+    }
+
+    html[data-a11y-motion='off'] [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/*
+ * Pembatas ornamen: bentuknya topeng (mask), warnanya mengikuti `currentColor`,
+ * jadi cukup diberi `text-*` dari token (mis. `text-gold-600/50`).
+ *   td-manik   garis manik-manik Dayak: belah ketupat dan titik.
+ *   td-rebung  deretan segitiga Pucuk Rebung songket Melayu.
+ */
+@layer components {
+    :root {
+        --td-manik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24' viewBox='0 0 96 24'%3E%3Cpath d='M0 12h96' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M24 3l9 9-9 9-9-9z' fill='%23fff' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='48' cy='12' r='3' fill='%23000'/%3E%3Cpath d='M72 5l7 7-7 7-7-7z' fill='%23000'/%3E%3C/svg%3E");
+        --td-rebung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24' viewBox='0 0 40 24'%3E%3Cpath d='M0 22L20 4l20 18' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M12 22L20 12l8 10' fill='%23000'/%3E%3C/svg%3E");
+    }
+
+    .td-manik,
+    .td-rebung {
+        display: block;
+        width: 100%;
+        background-color: currentColor;
+        mask-repeat: repeat-x;
+        mask-position: center;
+        mask-size: auto 100%;
+        -webkit-mask-repeat: repeat-x;
+        -webkit-mask-position: center;
+        -webkit-mask-size: auto 100%;
+    }
+
+    .td-manik {
+        height: 1.5rem;
+        mask-image: var(--td-manik);
+        -webkit-mask-image: var(--td-manik);
+    }
+
+    .td-rebung {
+        height: 1.5rem;
+        mask-image: var(--td-rebung);
+        -webkit-mask-image: var(--td-rebung);
+    }
+}

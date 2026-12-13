@@ -12,7 +12,7 @@ Tema publik bawaan moso: portal pemerintah daerah yang resmi dan dipoles modern.
 | `theme.css`              | Token desain (`@theme` Tailwind 4) dan gaya dasar. Hanya diubah lewat review.                                                                                                       |
 | `Layouts/SiteLayout.vue` | Kerangka halaman: skip link, header, isi, footer.                                                                                                                                   |
 | `Components/`            | Satu komponen per tipe blok Page Builder, namanya sama dengan `type` blok: HeroBanner, HeroSlider, AksesCepat, LayananList, NewsGridHybrid, NewsCarousel, AgendaKegiatan, RichText. |
-| `Views/`                 | Halaman non-blok: detail dan indeks berita, daftar dan detail layanan, PPID, E-SAKIP.                                                                                               |
+| `Views/`                 | Halaman non-blok: detail dan indeks berita, daftar dan detail layanan, PPID, E-SAKIP, dan halaman galat (404, 403, 429, 500, 503).                                                  |
 | `Partials/`              | Bagian bersama: header, footer, kartu berita dan layanan, badge sumber, format tanggal WIB.                                                                                         |
 
 ## Aturan singkat
