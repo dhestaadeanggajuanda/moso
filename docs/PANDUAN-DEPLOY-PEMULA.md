@@ -2230,6 +2230,101 @@ Salin bagian website 1 (bagian 3), ganti slug, port (lanjutkan 8006, ...), domai
 | Login admin meminta kode 2FA yang belum disiapkan                                                       | Super Admin dan Approver wajib 2FA                                                                            | Siapkan aplikasi autentikator saat login pertama                                                                                                                                                 |
 | Server S3 atau website membalas `502` hanya dari server aplikasi sendiri, log memuat `444`              | WAF (bila ada di depan S3 atau aplikasi) memblokir IP server aplikasi karena unggahan besar dianggap serangan | Masukkan IP server aplikasi ke daftar putih (whitelist) WAF; jangan menguji unggahan besar berulang-ulang dari server yang sama                                                                  |
 
+## 10.1 CSS tidak termuat saat situs dibuka lewat HTTPS (reverse proxy)
+
+Bagian ini untuk website yang sertifikat HTTPS-nya dipegang server **reverse proxy** (lihat bagian 2.6), bukan certbot di server aplikasi. Pengunjung membuka website lewat HTTPS ke reverse proxy, lalu reverse proxy meneruskannya ke server aplikasi lewat HTTP biasa. Ganti `DOMAIN` dengan nama website (tanpa https://), `IP-RPROXY` dengan IP server reverse proxy, `IP-SERVER-APLIKASI` dengan IP server aplikasi, dan `GATEWAY-DOCKER` dengan alamat gateway jaringan Docker website itu (cara mencarinya ada di langkah a).
+
+### Gejala
+
+Dua tanda muncul bersamaan:
+
+- Website dibuka lewat `https://` tetapi tampil polos: hanya teks dan tautan, tanpa warna, tata letak, dan gaya.
+- Konsol peramban (tekan F12, buka tab Console) menulis pesan Content Security Policy (CSP) yang memblokir berkas gaya. Bunyi persisnya bisa sedikit berbeda antarperamban, kira-kira:
+
+```text
+Refused to load the stylesheet 'http://DOMAIN/build/assets/app-….css' because it violates the
+following Content Security Policy directive: "style-src 'self' 'unsafe-inline'".
+```
+
+Perhatikan awal alamatnya: `http://`, padahal halaman yang dibuka memakai `https://`. Itu kuncinya.
+
+### Penyebab
+
+SSL dipasang di reverse proxy, sedangkan server aplikasi hanya melayani HTTP. Aplikasi menentukan apakah pengunjung memakai HTTPS dari header `X-Forwarded-Proto` yang dikirim proxy, dan hanya mempercayai header itu bila pengirimnya terdaftar di `TRUSTED_PROXIES`. Bila header tidak sampai atau tidak dipercaya, aplikasi mengira pengunjung memakai HTTP biasa, lalu menulis alamat CSS dan JavaScript dengan `http://`. CSP menolak alamat itu karena skemanya berbeda dari halaman (`https://`), sehingga peramban membatalkan pemuatan gaya dan halaman tampil polos. Penyebab yang sama juga membuat tautan memakai `http://` atau login berulang kali kembali ke halaman login (baris yang sama di tabel di atas).
+
+> **Penting.** SSL **tidak perlu** dipasang di server aplikasi, dan CSP **tidak boleh** dilonggarkan (mis. menambah `http:` ke `style-src` atau mematikan CSP). Melonggarkan CSP hanya menyembunyikan gejala dan melemahkan keamanan website. Perbaiki penyebabnya: aplikasi harus tahu bahwa pengunjung memakai HTTPS.
+
+### Pemeriksaan
+
+Jalankan dari **server reverse proxy**, bukan dari laptop. Laravel hanya mempercayai header `X-Forwarded-*` dari alamat yang terdaftar di `TRUSTED_PROXIES`, jadi uji harus lewat jalur yang sama dengan pengunjung asli:
+
+```bash
+curl -s -H 'Host: DOMAIN' -H 'X-Forwarded-Proto: https' http://IP-SERVER-APLIKASI/login | grep -o 'href="[^"]*\.css"'
+```
+
+Alamat CSS yang tercetak harus berawalan `https://`, misalnya `href="https://DOMAIN/build/assets/app-….css"`. Bila masih berawalan `http://`, lanjut ke Perbaikan. Bila tidak ada keluaran sama sekali, jalankan perintah tanpa bagian `| grep ...` untuk melihat balasannya: `400` berarti Host tidak sama dengan host di `APP_URL` (lihat baris 400 Bad Request di tabel di atas).
+
+### Perbaikan
+
+Kerjakan berurutan. Pada kejadian yang menjadi dasar bagian ini, **dua langkah adalah penyebab utamanya dan keduanya harus benar: langkah a (TRUSTED_PROXIES) dan langkah c (Nginx di server aplikasi)**. Salah satu saja belum cukup.
+
+**a. Isi .env website (penyebab utama).** Buka `/opt/moso/instances/<slug>/.env` dan pastikan dua baris ini:
+
+```bash
+APP_URL=https://DOMAIN
+TRUSTED_PROXIES=IP-RPROXY,GATEWAY-DOCKER
+```
+
+`APP_URL` memakai `https://` dan nama domain persis seperti yang diketik pengunjung. `TRUSTED_PROXIES` berisi IP reverse proxy **dan** alamat gateway jaringan Docker, dipisah koma: bila Nginx di server aplikasi menyambung ke container (langkah c), pengirim langsung yang dilihat Laravel adalah gateway Docker itu, bukan reverse proxy, sehingga keduanya harus terdaftar. Cari gateway-nya:
+
+```bash
+docker network inspect moso-<slug>_default --format '{{(index .IPAM.Config 0).Gateway}}'
+```
+
+Jangan mengisi `*` kecuali server aplikasi memang tidak bisa dijangkau selain lewat reverse proxy (aturannya ada di `config/trustedproxy.php`).
+
+**b. Reverse proxy meneruskan Host dan skema.** Di server reverse proxy, blok yang meneruskan ke server aplikasi harus mengirim `Host` asli (nama domain, bukan IP server aplikasi) dan `X-Forwarded-Proto` berisi `https`. Contoh untuk Nginx:
+
+```nginx
+location / {
+    proxy_pass http://IP-SERVER-APLIKASI;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+`$scheme` di sini bernilai `https` karena SSL berakhir di server ini. `Host` harus nama domain karena aplikasi membalas 400 bila host berbeda dari `APP_URL`. Di proxy selain Nginx, cari pengaturan yang artinya sama. Bila Anda mengubah berkas Nginx proxy, muat ulang:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+**c. Nginx di server aplikasi tidak boleh menimpa skema (penyebab utama).** Bila di server aplikasi ada Nginx lain di depan container, ia menerima HTTP biasa dari reverse proxy, sehingga `$scheme` di sana selalu `http`. Baris `proxy_set_header X-Forwarded-Proto $scheme;` (seperti contoh di bagian 3.7, yang dibuat untuk Nginx pemegang sertifikat) lalu menimpa `https` dari reverse proxy menjadi `http`. Ubah barisnya menjadi:
+
+```nginx
+proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+```
+
+Boleh juga nilai tetap `https`, bila semua pengunjung memang lewat HTTPS. Berkas contoh `docker/deploy/app/nginx-host.conf` di repo sudah memakai pola ini. Lalu muat ulang Nginx:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+**d. Terapkan .env.** Dari folder website:
+
+```bash
+cd /opt/moso/instances/<slug>
+docker compose up -d
+```
+
+Harus `up -d`: `docker compose restart` tidak membaca ulang `.env`, sedangkan `up -d` membuat ulang container dengan nilai baru (lihat bagian 9, "Setelah mengubah .env").
+
+**e. Muat ulang peramban.** Tekan `Ctrl+F5` (muat ulang tanpa cache) di tab website. Gaya kembali tampil dan konsol tidak lagi menulis pesan CSP. Ulangi perintah di Pemeriksaan: alamat CSS kini berawalan `https://`.
+
+> **Catatan.** `ASSET_URL` hanya menutupi alamat aset (CSS, JavaScript, gambar). Ia tidak memperbaiki tautan dan pengalihan (mis. pengalihan setelah login), yang tetap ditulis dengan `http://`, jadi bukan solusi utama. Perbaiki penyebabnya di langkah a sampai c.
+
 # Bagian 11: Yang sudah diuji dan yang belum
 
 Dokumen ini dibuat dengan menjalankan langkah-langkahnya, bukan hanya menuliskannya. Rinciannya, supaya Anda tahu seberapa jauh bisa mengandalkannya.
