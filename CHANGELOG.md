@@ -4,6 +4,8 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-14
+
 ### Ditambahkan
 
 - **Tombol WhatsApp mengambang** di kanan bawah semua halaman situs publik, satu komponen bersama (`resources/js/Core/WhatsAppFloat.vue`) untuk keempat tema. Target 56 px, `aria-label` menyebut bahwa tautan membuka tab baru, `target="_blank" rel="noopener noreferrer"`, menjauhi area aman layar. Denyut ringan hanya dua kali dan mati saat pengunjung memilih "kurangi gerak" atau menyalakan "Hentikan animasi". Tersembunyi bila nomor kosong atau bukan nomor seluler yang valid.
