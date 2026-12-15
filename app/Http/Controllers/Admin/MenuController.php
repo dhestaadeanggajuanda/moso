@@ -139,6 +139,7 @@ class MenuController extends Controller
             'id' => $menu->id,
             'label' => $menu->label,
             'href' => $menu->href,
+            'is_group' => $menu->isGroup(),
             'is_active' => $menu->is_active,
             'open_in_new_tab' => $menu->open_in_new_tab,
             'sort_order' => $menu->sort_order,

@@ -65,3 +65,20 @@ it('ignores unknown appearance cookie values', function () {
         ->not->toContain('alert(1)')
         ->toContain("const appearance = 'system';");
 });
+
+it('adds only the registered embed sites to frame-src and nowhere else', function () {
+    config(['security.csp.frame_src' => ['https://sibale.singkawangkota.go.id']]);
+
+    $csp = $this->get(route('home'))->headers->get('Content-Security-Policy');
+
+    expect($csp)
+        ->toMatch("#frame-src 'self' https://sibale\.singkawangkota\.go\.id(;|$)#")
+        ->not->toMatch('#(script|connect|default|object|style)-src [^;]*sibale#')
+        ->toContain("frame-ancestors 'none'");
+});
+
+it('keeps frame-src closed to other sites when no embed site is registered', function () {
+    config(['security.csp.frame_src' => []]);
+
+    expect($this->get(route('home'))->headers->get('Content-Security-Policy'))->toContain("frame-src 'self';");
+});

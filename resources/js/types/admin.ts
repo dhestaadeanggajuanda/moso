@@ -52,6 +52,7 @@ export type MenuNode = {
     id: number;
     label: string;
     href: string | null;
+    is_group: boolean;
     is_active: boolean;
     open_in_new_tab: boolean;
     sort_order: number;

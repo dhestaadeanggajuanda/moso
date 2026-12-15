@@ -22,6 +22,8 @@ defineProps<{
     mediaCenterModes: Option[];
     satudataOrganizations: Option[];
     jdihJenisOptions: Option[];
+    embedSites: string[];
+    blockFiles: Record<string, { name: string; size: number }>;
     imageBaseUrl: string;
 }>();
 
@@ -59,6 +61,8 @@ defineOptions({
             :media-center-modes="mediaCenterModes"
             :satudata-organizations="satudataOrganizations"
             :jdih-jenis-options="jdihJenisOptions"
+            :embed-sites="embedSites"
+            :block-files="blockFiles"
             :image-base-url="imageBaseUrl"
         />
     </div>

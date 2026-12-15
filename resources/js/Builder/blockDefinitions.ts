@@ -1,5 +1,6 @@
 import type { LucideIcon } from '@lucide/vue';
 import {
+    AppWindow,
     CalendarDays,
     Camera,
     ChartColumn,
@@ -7,6 +8,7 @@ import {
     ClipboardList,
     Database,
     FileDown,
+    FileImage,
     GalleryHorizontalEnd,
     Image,
     Images,
@@ -42,7 +44,17 @@ export const blockIcons: Record<BlockType, LucideIcon> = {
     ProfilPimpinan: UserRound,
     TautanTerkait: Link2,
     AngkaKunci: ChartColumn,
+    SematanHalaman: AppWindow,
+    BerkasTunggal: FileImage,
 };
+
+function embedHost(url: string): string | null {
+    try {
+        return url ? new URL(url).host : null;
+    } catch {
+        return null;
+    }
+}
 
 const documentSourceLabels = {
     ppid: 'PPID',
@@ -144,6 +156,26 @@ export function blockSummary(block: AnyPageBlock): string {
                     .map((item) => `${item.value} ${item.label}`.trim())
                     .join(' · ') || 'Belum ada angka'
             );
+        case 'BerkasTunggal': {
+            const { kind, title, image_path, image_alt, file_id } = block.props;
+
+            if (kind === 'pdf') {
+                return file_id
+                    ? `PDF · ${title || 'berkas terunggah'}`
+                    : 'PDF belum diunggah';
+            }
+
+            return image_path
+                ? `Gambar · ${title || image_alt || 'tanpa judul'}`
+                : 'Gambar belum dipilih';
+        }
+        case 'SematanHalaman': {
+            const host = embedHost(block.props.url);
+
+            return host
+                ? `${block.props.title || host} · ${host} · ${block.props.height} px`
+                : 'Belum ada alamat';
+        }
         case 'LayananList':
             return block.props.show_search
                 ? `${block.props.limit} layanan · dengan kolom cari`

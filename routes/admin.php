@@ -66,6 +66,9 @@ Route::middleware(['auth', 'verified', EnsureTwoFactorForPrivilegedRoles::class]
         Route::post('pages/{page}/builder/images', [PageBuilderController::class, 'uploadImage'])
             ->middleware('throttle:20,1')
             ->name('pages.builder.images');
+        Route::post('pages/{page}/builder/files', [PageBuilderController::class, 'uploadFile'])
+            ->middleware('throttle:20,1')
+            ->name('pages.builder.files');
         Route::resource('agendas', AgendaController::class)->except('show');
 
         // Modul kepatuhan: PPID, Standar Pelayanan, E-SAKIP, dan Menu Builder.

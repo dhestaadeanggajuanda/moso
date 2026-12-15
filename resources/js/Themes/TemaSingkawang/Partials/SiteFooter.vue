@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import type { SiteContext } from '@/types/site';
 import OrnamentKisi from './OrnamentKisi.vue';
 import SiteBrand from './SiteBrand.vue';
+import MenuTreeList from '@/Core/MenuTreeList.vue';
 import SiteLink from './SiteLink.vue';
 import ContactPhone from '@/Core/ContactPhone.vue';
 import { hasContactPhone } from '@/Core/contact';
@@ -120,11 +121,8 @@ const hasPhone = computed(() => hasContactPhone(props.site.contact));
 
                 <template v-if="site.menus.footer.length">
                     <h2 class="text-base font-bold text-white">Tautan</h2>
-                    <ul class="mt-4 grid gap-1">
-                        <li
-                            v-for="(link, index) in site.menus.footer"
-                            :key="`${index}-${link.label}`"
-                        >
+                    <MenuTreeList :links="site.menus.footer">
+                        <template #link="{ link }">
                             <SiteLink
                                 v-if="link.href"
                                 :href="link.href"
@@ -133,8 +131,15 @@ const hasPhone = computed(() => hasContactPhone(props.site.contact));
                             >
                                 {{ link.label }}
                             </SiteLink>
-                        </li>
-                    </ul>
+                            <!-- Pengelompok tanpa tujuan: judul kelompok, bukan tautan. -->
+                            <span
+                                v-else
+                                class="inline-flex min-h-10 items-center font-semibold"
+                            >
+                                {{ link.label }}
+                            </span>
+                        </template>
+                    </MenuTreeList>
                 </template>
             </div>
 

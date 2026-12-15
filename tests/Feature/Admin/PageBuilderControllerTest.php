@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RoleName;
+use App\Models\BlockFile;
 use App\Models\Category;
 use App\Models\Media;
 use App\Models\Page;
@@ -46,6 +47,8 @@ it('forbids a kontributor from using the page builder', function () {
 });
 
 it('shows the builder with the registered block catalog', function () {
+    config(['security.csp.frame_src' => ['https://sibale.singkawangkota.go.id']]);
+
     fakeSatuDataHost();
     fakeJdihHost();
     Http::fake([
@@ -58,7 +61,7 @@ it('shows the builder with the registered block catalog', function () {
         ->get(route('admin.pages.builder', $page))
         ->assertInertia(fn (Assert $inertia) => $inertia
             ->component('admin/pages/Builder')
-            ->has('catalog', 17)
+            ->has('catalog', 19)
             ->where('catalog.1.type', 'NewsGridHybrid')
             ->where('catalog.1.defaults.fetch_media_center', false)
             ->where('catalog.8.type', 'SatuDataDatasets')
@@ -70,6 +73,11 @@ it('shows the builder with the registered block catalog', function () {
             ->where('catalog.14.type', 'ProfilPimpinan')
             ->where('catalog.15.type', 'TautanTerkait')
             ->where('catalog.16.type', 'AngkaKunci')
+            ->where('catalog.17.type', 'SematanHalaman')
+            ->where('catalog.17.defaults.height', 600)
+            ->where('catalog.18.type', 'BerkasTunggal')
+            ->where('catalog.18.defaults.kind', 'gambar')
+            ->where('embedSites', ['sibale.singkawangkota.go.id'])
             ->where('satudataOrganizations', [['value' => 'dinas-kesehatan', 'label' => 'Dinas Kesehatan']])
             ->where('jdihJenisOptions', [['value' => 'peraturan-walikota', 'label' => 'Peraturan Walikota']]));
 });
@@ -84,7 +92,7 @@ it('still opens the builder with empty dropdowns when Satu Data and JDIH are dow
         ->get(route('admin.pages.builder', $page))
         ->assertOk()
         ->assertInertia(fn (Assert $inertia) => $inertia
-            ->has('catalog', 17)
+            ->has('catalog', 19)
             ->where('satudataOrganizations', [])
             ->where('jdihJenisOptions', []));
 });
@@ -467,3 +475,94 @@ it('saves a banner and slides that use images picked from the media library, and
         Storage::disk('s3')->assertExists($media->path);
     }
 });
+
+it('stores a SematanHalaman block only for a site registered in CSP_FRAME_SRC', function () {
+    config(['security.csp.frame_src' => ['https://sibale.singkawangkota.go.id']]);
+    $page = Page::factory()->create();
+    $sematan = block('SematanHalaman', [
+        'title' => 'Grafik SiBale', 'show_title' => true, 'url' => 'https://sibale.singkawangkota.go.id/grafik',
+        'height' => 720, 'sandbox' => 'allow-top-navigation',
+    ]);
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [$sematan]])
+        ->assertRedirect(route('admin.pages.builder', $page));
+
+    expect($page->fresh()->content_blocks)->toBe([
+        ['id' => $sematan['id'], 'type' => 'SematanHalaman', 'props' => [
+            'title' => 'Grafik SiBale', 'show_title' => true, 'url' => 'https://sibale.singkawangkota.go.id/grafik', 'height' => 720,
+        ]],
+    ]);
+});
+
+it('rejects a SematanHalaman block that points at an unregistered or unsafe address', function (string $url, string $key) {
+    config(['security.csp.frame_src' => ['https://sibale.singkawangkota.go.id']]);
+    $page = Page::factory()->create();
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [block('SematanHalaman', [
+            'title' => 'Grafik', 'show_title' => true, 'url' => $url, 'height' => 600,
+        ])]])
+        ->assertInvalid(["blocks.0.props.{$key}"]);
+
+    expect($page->fresh()->content_blocks)->toBe([]);
+})->with([
+    'situs belum terdaftar' => ['https://evil.example/grafik', 'url'],
+    'http' => ['http://sibale.singkawangkota.go.id/grafik', 'url'],
+    'javascript' => ['javascript:alert(1)', 'url'],
+    'kredensial menyamar' => ['https://sibale.singkawangkota.go.id@evil.example/', 'url'],
+]);
+
+it('lets an editor add an empty SematanHalaman block without blocking the page save', function () {
+    $page = Page::factory()->create();
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [block('SematanHalaman', [
+            'title' => '', 'show_title' => true, 'url' => '', 'height' => 600,
+        ])]])
+        ->assertRedirect(route('admin.pages.builder', $page));
+});
+
+it('stores a BerkasTunggal image block and a pdf block, dropping the fields of the other kind', function () {
+    $page = Page::factory()->create();
+    $path = 'media/2026/12/0b9f2c4e-3c1d-4f7a-9a51-2f6c3b8d7e10.webp';
+    $file = BlockFile::factory()->create();
+    $gambar = block('BerkasTunggal', [
+        'kind' => 'gambar', 'title' => 'Bagan', 'description' => 'Per Desember 2026', 'image_path' => $path,
+        'image_alt' => 'Bagan struktur organisasi', 'file_id' => $file->uuid, 'html' => '<script>x</script>',
+    ]);
+    $pdf = block('BerkasTunggal', [
+        'kind' => 'pdf', 'title' => 'Brosur', 'description' => null, 'image_path' => $path, 'image_alt' => 'sisa', 'file_id' => $file->uuid,
+    ]);
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [$gambar, $pdf]])
+        ->assertRedirect(route('admin.pages.builder', $page));
+
+    expect($page->fresh()->content_blocks)->toBe([
+        ['id' => $gambar['id'], 'type' => 'BerkasTunggal', 'props' => [
+            'kind' => 'gambar', 'title' => 'Bagan', 'description' => 'Per Desember 2026', 'image_path' => $path,
+            'image_alt' => 'Bagan struktur organisasi', 'file_id' => null,
+        ]],
+        ['id' => $pdf['id'], 'type' => 'BerkasTunggal', 'props' => [
+            'kind' => 'pdf', 'title' => 'Brosur', 'description' => null, 'image_path' => null, 'image_alt' => null, 'file_id' => $file->uuid,
+        ]],
+    ]);
+});
+
+it('rejects invalid BerkasTunggal props', function (array $props, string $key) {
+    $page = Page::factory()->create();
+    $base = ['kind' => 'gambar', 'title' => null, 'description' => null, 'image_path' => null, 'image_alt' => null, 'file_id' => null];
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->put(route('admin.pages.blocks.update', $page), ['blocks' => [block('BerkasTunggal', [...$base, ...$props])]])
+        ->assertInvalid(["blocks.0.props.{$key}"]);
+
+    expect($page->fresh()->content_blocks)->toBe([]);
+})->with([
+    'gambar tanpa teks alternatif' => [['image_path' => 'media/2026/12/0b9f2c4e-3c1d-4f7a-9a51-2f6c3b8d7e10.webp'], 'image_alt'],
+    'path gambar asing' => [['image_path' => 'https://evil.test/a.webp', 'image_alt' => 'A'], 'image_path'],
+    'pdf yang tidak ada' => [['kind' => 'pdf', 'file_id' => '0b9f2c4e-3c1d-4f7a-9a51-2f6c3b8d7e10'], 'file_id'],
+    'pdf berupa path penyimpanan' => [['kind' => 'pdf', 'file_id' => 'berkas-halaman/2026/12/x.pdf'], 'file_id'],
+    'jenis asing' => [['kind' => 'video'], 'kind'],
+]);

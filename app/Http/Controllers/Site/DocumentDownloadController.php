@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\BlockFile;
 use App\Models\ESakip;
+use App\Models\Page;
 use App\Models\PublicDocument;
 use App\Services\Storage\SecureDocumentService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
- * Unduhan publik dokumen PPID dan E-SAKIP. Dokumen yang belum terbit
+ * Unduhan publik dokumen PPID, E-SAKIP, dan PDF blok halaman. Dokumen yang belum terbit
  * dibalas 404 agar keberadaannya tidak bocor.
  */
 class DocumentDownloadController extends Controller
@@ -29,6 +33,22 @@ class DocumentDownloadController extends Controller
 
         return redirect()->away(
             $documents->temporaryUrl($sakip->file_path_s3, "sakip-{$sakip->year}-{$sakip->document_type->value}.pdf"),
+        );
+    }
+
+    /**
+     * PDF dari blok halaman: hanya selama halaman terbit memuatnya. Pengelola yang boleh melihat
+     * daftar halaman tetap bisa membukanya, supaya tautan di halaman draf bisa dicoba sebelum terbit.
+     */
+    public function blockFile(Request $request, BlockFile $blockFile, SecureDocumentService $documents): RedirectResponse
+    {
+        abort_unless(
+            $blockFile->isOnPublishedPage() || ($request->user()?->can('viewAny', Page::class) ?? false),
+            404,
+        );
+
+        return redirect()->away(
+            $documents->temporaryUrl($blockFile->path, (Str::slug($blockFile->name) ?: 'berkas').'.pdf'),
         );
     }
 }

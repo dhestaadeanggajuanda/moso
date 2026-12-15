@@ -4,6 +4,20 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+### Diperbaiki
+
+- **Dropdown menu (submenu) tidak pernah tampil di situs publik.** `MenuResource` mengirim `children` sebagai koleksi resource yang terbungkus `{"data": [...]}` di props Inertia, sehingga `link.children.length` di header keempat tema selalu `undefined` dan induk seperti "Profil" hanya tampil sebagai tautan biasa. `children` kini selalu berupa array biasa di semua tingkat (API publik `/api/v1/menus` tidak berubah bentuknya). Tes regresi mengunci bentuk data di semua tingkat.
+- Footer keempat tema kini menampilkan sub-menu (bersarang sampai tiga tingkat); sebelumnya hanya tingkat teratas.
+
+### Ditambahkan
+
+- **Item menu tanpa tujuan (kelompok).** Item boleh tanpa halaman maupun URL: di situs ia menjadi judul yang membuka daftar sub-menunya (mis. "Profil" → Struktur Organisasi, Visi dan Misi). Formulir menu mendapat pilihan "Tanpa tujuan (hanya membuka sub-menu)", dan pohon admin menandainya "Kelompok". Kelompok tanpa sub-menu yang tampil (draf, nonaktif, atau kosong) otomatis disembunyikan di situs, tetapi tetap terdaftar di admin.
+- **Blok Sematan Halaman** di Page Builder untuk menampilkan halaman situs lain (mis. grafik atau dasbor yang berisi skrip) dalam bingkai. Skrip tetap tidak berjalan di halaman moso: ia berjalan di dalam bingkai bersandbox milik situs asalnya (tanpa `allow-top-navigation`, tidak bisa membaca halaman induk). Hanya situs yang didaftarkan admin server di `CSP_FRAME_SRC` yang diterima: divalidasi saat menyimpan (https saja, tanpa kredensial di URL, bukan host moso sendiri, pencocokan host/port mengikuti semantik CSP), diperiksa ulang saat dirender (host yang dicabut menjadi kartu penjelasan + tautan), dan menjadi satu-satunya tambahan `frame-src`. Judul wajib (nama bingkai untuk pembaca layar), tinggi 200 sampai 1600 px, selalu ada tautan "Buka … di tab baru". CSP global tidak dilonggarkan.
+- `App\Support\EmbedOrigins` dan contoh `CSP_FRAME_SRC` di `.env.example`; catatan penggunaan di `docs/DEPLOY.md` bagian 10.
+- **Blok Gambar atau PDF** (`BerkasTunggal`) di Page Builder untuk menampilkan satu gambar atau satu berkas PDF di halaman. Gambar dipilih atau diunggah lewat Pustaka Media (di-decode ulang menjadi WebP seperti blok gambar lain) dan tampil sebagai `<figure>` dengan teks alternatif wajib, judul, dan keterangan opsional. PDF diunggah langsung di inspector dan **disimpan di bucket privat** (`s3_private`) lewat `SecureDocumentService` (hanya PDF sungguhan: tanda tangan `%PDF-`, maksimal 20 MB), tidak masuk Pustaka Media. Di situs publik PDF tampil sebagai kartu berkas (ikon, judul, keterangan, ukuran) dengan tombol **Buka PDF** yang membuka tab baru; tanpa `<iframe>`, jadi CSP tidak dilonggarkan. Ada di keempat tema.
+- Tabel `block_files` (uuid, nama tampilan, ukuran, pengunggah) dan rute unduh `/unduh/berkas/{uuid}` (throttle `downloads`): pengunjung hanya mendapat URL bertanda tangan 5 menit saat berkas dipakai halaman **terbit**; halaman draf atau diarsipkan menjawab 404 kecuali bagi pengguna yang boleh melihat daftar halaman. Path penyimpanan tidak pernah dikirim ke peramban.
+- Perintah `blockfiles:prune` (terjadwal harian) menghapus PDF yang diunggah tetapi tidak lagi dipakai halaman mana pun (termasuk draf dan arsip) setelah 2 hari. Migrasi berjalan otomatis saat container `app` start.
+
 ## [4.2.0] - 2026-12-14
 
 ### Ditambahkan

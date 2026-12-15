@@ -23,6 +23,7 @@ Route::get('sakip', [SakipController::class, 'index'])->name('site.sakip.index')
 Route::middleware('throttle:downloads')->prefix('unduh')->name('documents.')->group(function () {
     Route::get('ppid/{publicDocument:slug}', [DocumentDownloadController::class, 'ppid'])->name('ppid.download');
     Route::get('sakip/{sakip}', [DocumentDownloadController::class, 'sakip'])->name('sakip.download');
+    Route::get('berkas/{blockFile}', [DocumentDownloadController::class, 'blockFile'])->name('block.download');
 });
 
 // Login SSO OpenID Connect (404 bila SSO_ENABLED=false). Lihat docs/SSO-ROADMAP.md.

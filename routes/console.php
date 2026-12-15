@@ -14,3 +14,6 @@ Schedule::command('mediacenter:warm')->everyTenMinutes()->withoutOverlapping();
 // Cache dataset Satu Data dan produk hukum JDIH ikut dijaga segar, dengan pola yang sama.
 Schedule::command('satudata:warm')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('jdih:warm')->everyFifteenMinutes()->withoutOverlapping();
+
+// PDF blok halaman yang tidak lagi dimuat halaman mana pun dibersihkan dari bucket privat.
+Schedule::command('blockfiles:prune')->daily()->withoutOverlapping();

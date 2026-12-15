@@ -20,7 +20,11 @@ import PengumumanInspector from '@/Builder/inspectors/PengumumanInspector.vue';
 import ProfilPimpinanInspector from '@/Builder/inspectors/ProfilPimpinanInspector.vue';
 import RichTextInspector from '@/Builder/inspectors/RichTextInspector.vue';
 import SatuDataDatasetsInspector from '@/Builder/inspectors/SatuDataDatasetsInspector.vue';
+import BerkasTunggalInspector from '@/Builder/inspectors/BerkasTunggalInspector.vue';
+import SematanHalamanInspector from '@/Builder/inspectors/SematanHalamanInspector.vue';
 import TautanTerkaitInspector from '@/Builder/inspectors/TautanTerkaitInspector.vue';
+import type { BlockFileInfo } from '@/Builder/useBlockFileUpload';
+import { rememberBlockFiles } from '@/Builder/useBlockFileUpload';
 import { useBuilderLayout } from '@/Builder/useBuilderLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,6 +53,8 @@ const props = defineProps<{
     mediaCenterModes: Option[];
     satudataOrganizations: Option[];
     jdihJenisOptions: Option[];
+    embedSites: string[];
+    blockFiles: Record<string, BlockFileInfo>;
     imageBaseUrl: string;
 }>();
 
@@ -83,9 +89,18 @@ const inspectors: Record<BlockType, Component> = {
     ProfilPimpinan: ProfilPimpinanInspector,
     TautanTerkait: TautanTerkaitInspector,
     AngkaKunci: AngkaKunciInspector,
+    SematanHalaman: SematanHalamanInspector,
+    BerkasTunggal: BerkasTunggalInspector,
 };
 
 store.load(props.blocks);
+
+// Nama dan ukuran PDF blok, supaya inspector bisa menampilkannya setelah dibuka ulang.
+watch(
+    () => props.blockFiles,
+    (files) => rememberBlockFiles(files),
+    { immediate: true },
+);
 
 // Setelah simpan, server mengembalikan versi ternormalisasi (mis. HTML tersanitasi).
 watch(
@@ -131,6 +146,7 @@ const inspectorProps = computed(() => ({
     modes: props.mediaCenterModes,
     satudataOrganizations: props.satudataOrganizations,
     jdihJenisOptions: props.jdihJenisOptions,
+    embedSites: props.embedSites,
     pageId: props.pageId,
     imageBaseUrl: props.imageBaseUrl,
 }));

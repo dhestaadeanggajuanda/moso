@@ -118,3 +118,44 @@ it('deletes sub menus together with their parent', function () {
 
     $this->assertModelMissing($child);
 });
+
+it('creates a group without page or url that only opens its sub-menus', function () {
+    $this->actingAs(userWithRole(RoleName::Approver))
+        ->post(route('admin.menus.store'), [
+            'location' => 'header',
+            'label' => 'Profil',
+            'page_id' => '',
+            'url' => '',
+            'parent_id' => '',
+            'sort_order' => '',
+            'is_active' => '1',
+        ])
+        ->assertValid()
+        ->assertRedirect(route('admin.menus.index', ['location' => 'header']));
+
+    $menu = Menu::query()->sole();
+
+    expect($menu->page_id)->toBeNull()
+        ->and($menu->url)->toBeNull()
+        ->and($menu->href)->toBeNull()
+        ->and($menu->isGroup())->toBeTrue();
+});
+
+it('still refuses a page and a url on the same item', function () {
+    $page = Page::factory()->published()->create();
+
+    $this->actingAs(userWithRole(RoleName::Approver))
+        ->post(route('admin.menus.store'), ['location' => 'header', 'label' => 'Ganda', 'page_id' => $page->id, 'url' => '/x'])
+        ->assertInvalid(['url' => 'Pilih salah satu: halaman tujuan atau URL.']);
+});
+
+it('turns an existing link into a group by clearing its destination', function () {
+    $page = Page::factory()->published()->create(['slug' => 'profil']);
+    $menu = Menu::factory()->create(['label' => 'Profil', 'url' => null, 'page_id' => $page->id]);
+
+    $this->actingAs(userWithRole(RoleName::Approver))
+        ->put(route('admin.menus.update', $menu), ['location' => 'header', 'label' => 'Profil', 'page_id' => '', 'url' => ''])
+        ->assertValid();
+
+    expect($menu->fresh()->isGroup())->toBeTrue();
+});

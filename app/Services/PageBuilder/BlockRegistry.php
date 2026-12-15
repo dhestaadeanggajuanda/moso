@@ -5,6 +5,7 @@ namespace App\Services\PageBuilder;
 use App\Services\PageBuilder\Blocks\AgendaKegiatanBlock;
 use App\Services\PageBuilder\Blocks\AksesCepatBlock;
 use App\Services\PageBuilder\Blocks\AngkaKunciBlock;
+use App\Services\PageBuilder\Blocks\BerkasTunggalBlock;
 use App\Services\PageBuilder\Blocks\DokumenTerbaruBlock;
 use App\Services\PageBuilder\Blocks\FaqBlock;
 use App\Services\PageBuilder\Blocks\GaleriFotoBlock;
@@ -18,6 +19,7 @@ use App\Services\PageBuilder\Blocks\PengumumanBlock;
 use App\Services\PageBuilder\Blocks\ProfilPimpinanBlock;
 use App\Services\PageBuilder\Blocks\RichTextBlock;
 use App\Services\PageBuilder\Blocks\SatuDataDatasetsBlock;
+use App\Services\PageBuilder\Blocks\SematanHalamanBlock;
 use App\Services\PageBuilder\Blocks\TautanTerkaitBlock;
 use Illuminate\Contracts\Container\Container;
 
@@ -48,6 +50,8 @@ class BlockRegistry
         ProfilPimpinanBlock::class,
         TautanTerkaitBlock::class,
         AngkaKunciBlock::class,
+        SematanHalamanBlock::class,
+        BerkasTunggalBlock::class,
     ];
 
     /**

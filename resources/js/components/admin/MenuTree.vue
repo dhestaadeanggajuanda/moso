@@ -35,8 +35,12 @@ withDefaults(
                         />
                     </div>
                     <p class="truncate text-xs text-muted-foreground">
-                        {{ node.href ?? 'Tujuan tidak tersedia' }} · urutan
-                        {{ node.sort_order }}
+                        {{
+                            node.is_group
+                                ? 'Kelompok (hanya membuka sub-menu)'
+                                : (node.href ?? 'Tujuan tidak tersedia')
+                        }}
+                        · urutan {{ node.sort_order }}
                     </p>
                 </div>
                 <div class="flex gap-1">

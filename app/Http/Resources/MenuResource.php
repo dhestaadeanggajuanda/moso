@@ -24,7 +24,11 @@ class MenuResource extends JsonResource
             'label' => $this->label,
             'href' => $this->href,
             'open_in_new_tab' => $this->open_in_new_tab,
-            'children' => self::collection($this->whenLoaded('children')),
+            // Array biasa, bukan self::collection(): koleksi resource yang disisipkan di props Inertia
+            // terbungkus {"data": [...]}, sehingga tema tidak menemukan sub-menunya dan dropdown tidak tampil.
+            'children' => $this->relationLoaded('children')
+                ? $this->children->map(fn (Menu $child): array => (new self($child))->resolve($request))->values()->all()
+                : [],
         ];
     }
 }

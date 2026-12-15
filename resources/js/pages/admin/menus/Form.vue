@@ -51,7 +51,13 @@ const formKey = computed(() =>
 );
 
 const location = ref(props.menu?.location ?? props.defaultLocation);
-const target = ref<'page' | 'url'>(props.menu?.url ? 'url' : 'page');
+const target = ref<'page' | 'url' | 'none'>(
+    props.menu?.url
+        ? 'url'
+        : props.menu && !props.menu.page_id
+          ? 'none'
+          : 'page',
+);
 
 // Item ini dan keturunannya tidak boleh menjadi induk (mencegah siklus).
 const parentOptions = computed(() =>
@@ -149,6 +155,15 @@ function indent(depth: number): string {
                         />
                         URL kustom
                     </label>
+                    <label class="flex min-h-6 items-center gap-2">
+                        <input
+                            v-model="target"
+                            type="radio"
+                            value="none"
+                            class="size-4 accent-primary"
+                        />
+                        Tanpa tujuan (hanya membuka sub-menu)
+                    </label>
                 </div>
 
                 <div v-if="target === 'page'" class="grid gap-1.5">
@@ -174,6 +189,16 @@ function indent(depth: number): string {
                     </p>
                     <InputError :message="errors.page_id" />
                 </div>
+
+                <p
+                    v-else-if="target === 'none'"
+                    class="text-xs text-muted-foreground"
+                >
+                    Item ini hanya menjadi judul kelompok: klik membuka daftar
+                    sub-menunya. Tambahkan sub-menu dengan memilih item ini
+                    sebagai "Induk" pada item lain. Di situs, item tanpa
+                    sub-menu yang tampil disembunyikan.
+                </p>
 
                 <div v-else class="grid gap-1.5">
                     <Label for="url">URL</Label>

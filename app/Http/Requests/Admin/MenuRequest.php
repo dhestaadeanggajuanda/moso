@@ -42,8 +42,9 @@ class MenuRequest extends FormRequest
             'location' => ['required', Rule::enum(MenuLocation::class)],
             'parent_id' => ['nullable', 'integer', Rule::exists('menus', 'id')],
             'label' => ['required', 'string', 'max:100'],
-            'page_id' => ['nullable', 'integer', Rule::exists('pages', 'id'), 'required_without:url'],
-            'url' => ['nullable', 'string', 'max:500', 'required_without:page_id', 'prohibits:page_id', 'regex:'.SafeUrl::PATTERN],
+            // Tujuan boleh kosong: item seperti itu menjadi pengelompok yang hanya membuka sub-menu.
+            'page_id' => ['nullable', 'integer', Rule::exists('pages', 'id')],
+            'url' => ['nullable', 'string', 'max:500', 'prohibits:page_id', 'regex:'.SafeUrl::PATTERN],
             'open_in_new_tab' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['boolean'],
@@ -95,8 +96,6 @@ class MenuRequest extends FormRequest
     {
         return [
             'url.regex' => SafeUrl::MESSAGE,
-            'url.required_without' => 'Isi URL atau pilih halaman tujuan.',
-            'page_id.required_without' => 'Pilih halaman tujuan atau isi URL.',
             'url.prohibits' => 'Pilih salah satu: halaman tujuan atau URL.',
         ];
     }

@@ -101,13 +101,27 @@ class Menu extends Model
 
         $byParent = $items->groupBy(fn (Menu $menu) => $menu->parent_id ?? 0);
 
-        $attachChildren = function (Menu $menu) use (&$attachChildren, $byParent): Menu {
-            $children = $byParent->get($menu->id, new Collection)->map($attachChildren)->values();
+        $attachChildren = function (Menu $menu) use (&$attachChildren, $byParent, $publicOnly): ?Menu {
+            $children = $byParent->get($menu->id, new Collection)->map($attachChildren)->filter()->values();
+
+            // Pengelompok tanpa tujuan hanya berguna bila punya sub-menu yang tampil; tanpa itu
+            // di situs publik ia tinggal teks mati.
+            if ($publicOnly && $menu->isGroup() && $children->isEmpty()) {
+                return null;
+            }
 
             return $menu->setRelation('children', new Collection($children->all()));
         };
 
-        return new Collection($byParent->get(0, new Collection)->map($attachChildren)->values()->all());
+        return new Collection($byParent->get(0, new Collection)->map($attachChildren)->filter()->values()->all());
+    }
+
+    /**
+     * Pengelompok: item tanpa halaman maupun URL (mis. "Profil" yang hanya membuka daftar sub-menu).
+     */
+    public function isGroup(): bool
+    {
+        return $this->page_id === null && $this->url === null;
     }
 
     /**
@@ -148,7 +162,8 @@ class Menu extends Model
     private function isPubliclyLinkable(): bool
     {
         if ($this->page_id === null) {
-            return $this->url !== null;
+            // Pengelompok (tanpa tujuan) lolos di sini; treeFor() membuangnya bila tak punya sub-menu tampil.
+            return true;
         }
 
         return $this->page?->status === PageStatus::Published;

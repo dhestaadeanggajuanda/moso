@@ -211,6 +211,33 @@ export type AngkaKunciProps = {
     items: AngkaKunciItem[];
 };
 
+export type SematanHalamanProps = {
+    /** Judul blok sekaligus nama bingkai untuk pembaca layar (wajib bila ada alamat). */
+    title: string;
+    /** false = judul hanya dibaca pembaca layar. */
+    show_title: boolean;
+    /** Alamat https dari situs yang didaftarkan admin server (CSP_FRAME_SRC); kosong = blok tidak tampil. */
+    url: string;
+    /** Tinggi bingkai dalam piksel, 200 sampai 1600. */
+    height: number;
+};
+
+export type BerkasTunggalKind = 'gambar' | 'pdf';
+
+export type BerkasTunggalProps = {
+    kind: BerkasTunggalKind;
+    /** Judul di atas gambar, atau judul kartu PDF (kosong = nama berkas). */
+    title: string | null;
+    /** Keterangan gambar, atau uraian singkat di kartu PDF. */
+    description: string | null;
+    /** Hanya dipakai bila kind = gambar. */
+    image_path: string | null;
+    /** Wajib bila ada gambar (WCAG 1.1.1). */
+    image_alt: string | null;
+    /** uuid berkas PDF di bucket privat; path penyimpanan tidak pernah dikirim ke peramban. */
+    file_id: string | null;
+};
+
 export type BlockPropsMap = {
     HeroBanner: HeroBannerProps;
     NewsGridHybrid: NewsGridHybridProps;
@@ -229,6 +256,8 @@ export type BlockPropsMap = {
     ProfilPimpinan: ProfilPimpinanProps;
     TautanTerkait: TautanTerkaitProps;
     AngkaKunci: AngkaKunciProps;
+    SematanHalaman: SematanHalamanProps;
+    BerkasTunggal: BerkasTunggalProps;
 };
 
 export type BlockType = keyof BlockPropsMap;
@@ -370,6 +399,24 @@ export type BlockDataMap = {
     ProfilPimpinan: { photo_url: string | null } | null;
     TautanTerkait: null;
     AngkaKunci: null;
+    /**
+     * `embeddable` dihitung ulang tiap render: false bila host sudah dicabut dari
+     * CSP_FRAME_SRC, maka tema menampilkan tautan biasa, bukan bingkai.
+     */
+    SematanHalaman: { embeddable: boolean; host: string } | null;
+    /**
+     * Salah satu dari `image` dan `file` terisi, sesuai props.kind. `width`/`height` ada bila gambar
+     * tercatat di Pustaka Media (untuk menyisakan ruang saat memuat). `file.url` selalu alamat
+     * relatif ke rute unduh aplikasi.
+     */
+    BerkasTunggal: {
+        image: {
+            url: string;
+            width: number | null;
+            height: number | null;
+        } | null;
+        file: { name: string; size: number; url: string } | null;
+    } | null;
 };
 
 export type HydratedBlock<T extends BlockType = BlockType> = PageBlock<T> & {
