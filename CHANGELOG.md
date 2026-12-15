@@ -4,6 +4,8 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-15
+
 ### Diperbaiki
 
 - **Dropdown menu (submenu) tidak pernah tampil di situs publik.** `MenuResource` mengirim `children` sebagai koleksi resource yang terbungkus `{"data": [...]}` di props Inertia, sehingga `link.children.length` di header keempat tema selalu `undefined` dan induk seperti "Profil" hanya tampil sebagai tautan biasa. `children` kini selalu berupa array biasa di semua tingkat (API publik `/api/v1/menus` tidak berubah bentuknya). Tes regresi mengunci bentuk data di semua tingkat.
