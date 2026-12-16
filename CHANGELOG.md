@@ -4,6 +4,8 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-16
+
 ### Ditambahkan
 
 - **Halaman Hasil Survei Kepuasan Masyarakat (`/survei/hasil`)** di keempat tema: nilai **IKM** (format `83,45`), **mutu pelayanan** (huruf A–D beserta keterangannya), ringkasan temuan sebagai daftar poin, **infografis** bergambar, dan tombol **unduh laporan lengkap (PDF)**, dikelompokkan per tahun (terbaru dulu; dalam satu tahun: tahunan, semester, lalu triwulan) dengan penyaring tahun (`?tahun=`; halaman terfilter ber-`noindex`). Hanya hasil yang diterbitkan yang tampil. Halaman `/survei` menampilkan tautan "Lihat hasil survei" bila sudah ada hasil terbit; `site.links.survey_results` tersedia untuk tema.
