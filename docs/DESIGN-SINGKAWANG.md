@@ -118,7 +118,7 @@ IDDS dirancang untuk antarmuka aplikasi (formulir, modal). Portal ini hampir sel
 **Dipakai**
 
 - **Token** (`--ina-*`): diisi ulang dengan palet Singkawang di `theme.css`, sehingga komponen IDDS apa pun yang ditambahkan kelak tampil dalam warna tema.
-- **`Badge`**: status JDIH (Berlaku, Dicabut) dan format dataset (XLSX, CSV). Semua varian sudah diukur kontrasnya (4,70 sampai 15,99).
+- **`Badge`**: status JDIH (Berlaku, Tidak berlaku) dan format dataset (XLSX, CSV). Semua varian sudah diukur kontrasnya (4,70 sampai 15,99).
 
 **Tidak dipakai, dan alasannya**
 

@@ -18,7 +18,7 @@ HTTPS diakhiri reverse proxy yang sudah ada di masing-masing server (Nginx, Trae
 
 - Docker Engine 24+ dengan Docker Compose v2 di setiap server, dan salinan repo (`git clone`) di server aplikasi dan server Keycloak.
 - Domain dan sertifikat TLS untuk portal (mis. `portal.dinas.example.go.id`), Keycloak (`sso.dinas.example.go.id`), dan RustFS (`s3.dinas.example.go.id`).
-- Server aplikasi bisa menjangkau RustFS, Keycloak (lewat URL publik yang sama dengan browser), dan `mediacenter.singkawangkota.go.id` lewat HTTPS. Blok Satu Data dan JDIH juga butuh jangkauan ke `data.singkawangkota.go.id` (CKAN) dan `jdih.dprd.singkawangkota.go.id`; alamatnya diatur lewat `SATUDATA_CKAN_URL`, `SATUDATA_PORTAL_URL`, `JDIH_API_URL`, dan `JDIH_SITE_URL`. Bila host itu tidak terjangkau, halaman tetap terbuka dan blok menampilkan tautan ke sumbernya.
+- Server aplikasi bisa menjangkau RustFS, Keycloak (lewat URL publik yang sama dengan browser), dan `mediacenter.singkawangkota.go.id` lewat HTTPS. Blok Satu Data dan JDIH juga butuh jangkauan ke `data.singkawangkota.go.id` (CKAN) dan `jdih.singkawangkota.go.id` (feed `/feed/document.json`, sekitar 800 KB atau 60 KB terkompresi); alamatnya diatur lewat `SATUDATA_CKAN_URL`, `SATUDATA_PORTAL_URL`, `JDIH_FEED_URL`, dan `JDIH_SITE_URL`. Bila host itu tidak terjangkau, halaman tetap terbuka dan blok menampilkan tautan ke sumbernya.
 
 ## 2. Server Keycloak
 
@@ -284,6 +284,8 @@ Bila CHANGELOG menyebut pustaka media (3.12.0), jalankan juga sekali per instanc
 ```bash
 sh docker/deploy/app/instance.sh <slug> exec app php artisan media:import
 ```
+
+Bila `.env` instance masih memuat `JDIH_API_URL` atau `JDIH_SITE_URL=https://jdih.dprd.singkawangkota.go.id` (sumber JDIH lama, DPRD), hapus kedua baris itu atau samakan dengan `.env.example`. `JDIH_API_URL` tidak dipakai lagi, dan `JDIH_SITE_URL` yang masih menunjuk DPRD membuat semua dokumen ditolak (asal tautan di feed baru tidak sama) sehingga blok Produk Hukum JDIH tampil kosong; penyebabnya tercatat di log. Instance tanpa baris `JDIH_*` otomatis memakai alamat baru. Perintah `php artisan jdih:warm` bisa dijalankan manual untuk memeriksa: ia mencetak jumlah dokumen di feed.
 
 Image baru dibangun, migrasi berjalan saat `app` start, dan worker Octane memuat kode baru karena container dibuat ulang. Setelah mengubah `.env`, cukup `up -d` (tanpa `--build`) agar container dibuat ulang dengan nilai baru.
 

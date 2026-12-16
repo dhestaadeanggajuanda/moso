@@ -3,14 +3,15 @@
 namespace App\Services\PageBuilder\Blocks;
 
 use App\Services\Jdih\JdihApiService;
-use App\Services\Jdih\LegalDocumentItem;
 use Illuminate\Validation\Rule;
 
 /**
- * Produk hukum terbaru dari JDIH DPRD, opsional per jenis peraturan dan status.
+ * Produk hukum terbaru dari JDIH Kota Singkawang, opsional per jenis peraturan dan status.
  *
  * Contoh props tersimpan:
  * {"title": "Produk Hukum Terbaru", "limit": 5, "jenis": "peraturan-walikota", "status": "berlaku"}
+ *
+ * Status "dicabut" dari versi lama (sumber API JDIH DPRD) masih diterima dan menjadi "tidak-berlaku".
  */
 class JdihProdukHukumBlock extends AbstractBlock
 {
@@ -28,7 +29,7 @@ class JdihProdukHukumBlock extends AbstractBlock
 
     public function description(): string
     {
-        return 'Peraturan terbaru dari JDIH DPRD Kota Singkawang, bisa disaring per jenis dan status.';
+        return 'Peraturan terbaru dari JDIH Kota Singkawang, bisa disaring per jenis dan status.';
     }
 
     public function defaults(): array
@@ -47,7 +48,7 @@ class JdihProdukHukumBlock extends AbstractBlock
             'title' => ['nullable', 'string', 'max:120'],
             'limit' => ['required', 'integer', 'between:1,10'],
             'jenis' => ['nullable', 'string', 'regex:'.JdihApiService::JENIS_PATTERN],
-            'status' => ['nullable', 'string', Rule::in(JdihApiService::STATUSES)],
+            'status' => ['nullable', 'string', Rule::in([...JdihApiService::STATUSES, ...array_keys(JdihApiService::LEGACY_STATUSES)])],
         ];
     }
 
@@ -55,7 +56,7 @@ class JdihProdukHukumBlock extends AbstractBlock
     {
         return [
             'jenis.regex' => 'Jenis peraturan hanya boleh huruf kecil, angka, dan tanda hubung (maks. 80 karakter).',
-            'status.in' => 'Status harus "berlaku" atau "dicabut".',
+            'status.in' => 'Status harus "berlaku" atau "tidak berlaku".',
         ];
     }
 
@@ -77,7 +78,7 @@ class JdihProdukHukumBlock extends AbstractBlock
             'title' => filled($props['title']) ? (string) $props['title'] : null,
             'limit' => (int) $props['limit'],
             'jenis' => filled($props['jenis']) ? (string) $props['jenis'] : null,
-            'status' => filled($props['status']) ? (string) $props['status'] : null,
+            'status' => filled($props['status']) ? JdihApiService::normalizeStatus((string) $props['status']) : null,
         ];
     }
 
@@ -85,11 +86,6 @@ class JdihProdukHukumBlock extends AbstractBlock
     {
         $props = $this->normalize($props);
 
-        $items = $this->jdih->latest($props['jenis'], $props['status'], $props['limit']);
-
-        return [
-            'items' => array_map(fn (LegalDocumentItem $item) => $item->toArray(), $items),
-            'index_url' => $this->jdih->indexUrl($props['jenis']),
-        ];
+        return $this->jdih->listing($props['jenis'], $props['status'], $props['limit']);
     }
 }

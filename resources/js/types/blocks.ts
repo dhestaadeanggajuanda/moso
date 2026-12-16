@@ -101,7 +101,7 @@ export type JdihProdukHukumProps = {
     /** Kode jenis peraturan di JDIH; null = semua jenis. */
     jenis: string | null;
     /** null = semua status. */
-    status: 'berlaku' | 'dicabut' | null;
+    status: 'berlaku' | 'tidak-berlaku' | null;
 };
 
 export type DokumenTerbaruSource = 'ppid' | 'sakip' | 'semua';
@@ -346,7 +346,7 @@ export type LegalDocumentItem = {
     jenis: string | null;
     nomor: string | null;
     tahun: number | null;
-    status: 'berlaku' | 'dicabut' | null;
+    status: 'berlaku' | 'tidak-berlaku' | null;
     /** Tanggal penetapan (Y-m-d), tanpa jam. */
     enacted_at: string | null;
     url: string;

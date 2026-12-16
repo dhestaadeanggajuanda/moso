@@ -54,7 +54,7 @@ const jenisOptions = computed(() => {
         <div class="grid gap-1.5">
             <Label for="jdih-jenis">Jenis peraturan</Label>
             <NativeSelect
-                v-if="jenisOptions.length"
+                v-if="jdihJenisOptions.length"
                 id="jdih-jenis"
                 v-model="block.props.jenis"
             >
@@ -91,14 +91,15 @@ const jenisOptions = computed(() => {
             <NativeSelect id="jdih-status" v-model="block.props.status">
                 <option :value="null">Semua status</option>
                 <option value="berlaku">Berlaku</option>
-                <option value="dicabut">Dicabut</option>
+                <option value="tidak-berlaku">Tidak berlaku</option>
             </NativeSelect>
             <InputError :message="errors.status" />
         </div>
 
         <p class="text-xs text-muted-foreground">
-            Peraturan terbaru diambil dari JDIH DPRD Kota Singkawang dan
-            diperbarui otomatis tiap 15 menit.
+            Peraturan terbaru diambil dari JDIH Kota Singkawang dan diperbarui
+            otomatis tiap 15 menit. "Semua jenis" hanya menampilkan peraturan;
+            jenis lain (mis. naskah akademik) bisa dipilih langsung.
         </p>
     </div>
 </template>

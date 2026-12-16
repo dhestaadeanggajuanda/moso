@@ -4,6 +4,15 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+### Diubah
+
+- **Produk hukum JDIH pindah sumber** dari API `jdih.dprd.singkawangkota.go.id` ke feed `https://jdih.singkawangkota.go.id/feed/document.json`. Feed berupa satu berkas JSON berisi seluruh dokumen (654 objek, sekitar 800 KB atau 60 KB terkompresi, tanpa paginasi, filter, maupun `304`), jadi penyaringan, pengurutan terbaru (tanggal penetapan, lalu pengundangan, lalu tahun, lalu ID), dan pembatasan jumlah kini dilakukan di moso. Feed diambil sekali lalu di-cache (segar 15 menit, boleh basi sampai 6 jam), hasil tiap kombinasi blok di-cache terpisah, dan `jdih:warm` mengambil feed sekali untuk semua blok.
+- **Konfigurasi:** `JDIH_API_URL` diganti `JDIH_FEED_URL` (bawaan feed baru), `JDIH_SITE_URL` bawaannya kini `https://jdih.singkawangkota.go.id`, `JDIH_TIMEOUT` bawaan 8 detik, ditambah `JDIH_MAX_BYTES` dan `JDIH_EXCLUDE_TYPES`. Instance tanpa baris `JDIH_*` di `.env` otomatis memakai alamat baru; baris `JDIH_SITE_URL` yang masih menunjuk DPRD harus dihapus atau diganti (lihat `docs/DEPLOY.md` bagian 8).
+- **Keamanan tetap:** permintaan hanya ke `JDIH_FEED_URL`, redirect tidak diikuti, timeout pendek, respons yang terlalu besar ditolak, teks jadi teks polos, kegagalan tidak di-cache dan blok tampil kosong dengan tautan ke JDIH. Tautan dokumen tidak diambil mentah dari feed: `/dokumen/{id}-{slug}` dirakit dari `idData` dan slug yang lolos pola ketat, dan hanya diterima bila asal tautan di feed (skema, host, port) sama dengan `JDIH_SITE_URL` dan `id` sama dengan `idData` (slug tidak bisa diturunkan dari judul; tautan `/dokumen/{id}` saja menghasilkan 404 di situs JDIH).
+- Status dokumen kini **"Berlaku" dan "Tidak berlaku"** (sesuai feed; nilai tersimpan `tidak-berlaku`). Blok lama yang menyimpan `dicabut` otomatis dibaca sebagai `tidak-berlaku`, dan kode jenis lama seperti `peraturan-walikota` tetap cocok karena kode jenis adalah slug dari nama jenis di feed. Kode jenis lama yang tidak ada di feed baru (mis. `keputusan-dprd`) menampilkan daftar kosong dengan tautan ke JDIH.
+- **"Semua jenis" hanya menampilkan peraturan** (sama dengan `tipe=peraturan` di API lama): feed JDIH mencampur peraturan dengan naskah akademik, rancangan, buku, majalah, dan putusan, yang dilewati kecuali dipilih eksplisit di dropdown jenis (daftar dilewati bisa diatur lewat `JDIH_EXCLUDE_TYPES`). Dropdown jenis kini diambil dari feed, lengkap dengan jumlah dokumen.
+- Tombol "Lihat semua produk hukum" mengarah ke `/dokumen/peraturan` atau, bila blok memilih jenis, ke daftar JDIH yang disaring jenis itu.
+
 ## [4.3.0] - 2026-12-15
 
 ### Diperbaiki

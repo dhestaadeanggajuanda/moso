@@ -54,7 +54,7 @@ Catat setiap OPD yang sudah terpasang (slug, port, domain, tanggal) di satu temp
 - Server aplikasi: Docker Engine 24+ dan Docker Compose **v2.24 atau lebih baru** (`docker compose version`), `git`, `openssl`. Siapkan sekitar 1,5 sampai 2 GB RAM per OPD.
 - Domain per OPD dengan sertifikat TLS, mengarah ke server aplikasi.
 - Server S3 (RustFS) sudah berjalan, dan Anda memegang **access key dan secret key admin (root)**-nya. Kunci ini hanya untuk langkah di bagian 3, jangan pernah dimasukkan ke `.env` aplikasi.
-- Dari server aplikasi, HTTPS harus bisa menjangkau: endpoint S3, `mediacenter.singkawangkota.go.id`, `data.singkawangkota.go.id` dan `satudata.singkawangkota.go.id`, serta `jdih.dprd.singkawangkota.go.id`. Bila salah satu tidak terjangkau, halaman tetap terbuka dan blok terkait menampilkan tautan ke sumbernya.
+- Dari server aplikasi, HTTPS harus bisa menjangkau: endpoint S3, `mediacenter.singkawangkota.go.id`, `data.singkawangkota.go.id` dan `satudata.singkawangkota.go.id`, serta `jdih.singkawangkota.go.id`. Bila salah satu tidak terjangkau, halaman tetap terbuka dan blok terkait menampilkan tautan ke sumbernya.
 - SMTP untuk email (reset kata sandi dan notifikasi).
 - Opsional: Keycloak untuk SSO (`docs/DEPLOY.md` bagian 2). Tanpa Keycloak, isi `SSO_ENABLED=false` dan login memakai akun lokal.
 

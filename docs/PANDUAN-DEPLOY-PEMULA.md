@@ -207,7 +207,7 @@ ls /opt/moso/app/docker/deploy/app
 Aplikasi mengambil berita dan data dari beberapa layanan Pemkot. Dari server aplikasi, semua harus menjawab (kode `200`, `301`, atau `302` berarti terjangkau):
 
 ```bash
-for h in mediacenter.singkawangkota.go.id data.singkawangkota.go.id satudata.singkawangkota.go.id jdih.dprd.singkawangkota.go.id; do
+for h in mediacenter.singkawangkota.go.id data.singkawangkota.go.id satudata.singkawangkota.go.id jdih.singkawangkota.go.id; do
   printf "%s  " "$h"; curl -s -o /dev/null -m 10 -w "%{http_code}\n" "https://$h/"
 done
 ```

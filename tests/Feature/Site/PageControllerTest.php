@@ -75,7 +75,7 @@ it('renders a page with Satu Data and JDIH blocks, and stays up when both source
     fakeJdihHost();
     Http::fake($sourcesUp ? [
         'ckan.test/*' => Http::response(ckanResponse(['results' => [ckanDataset('jumlah-penduduk', 'Jumlah Penduduk', '2026-09-24T00:00:00')]])),
-        'jdih.test/*' => Http::response(['data' => [jdihDocument(5, 'Penetapan Program')]]),
+        'jdih.test/*' => Http::response([jdihDocument(5, 'Penetapan Program')]),
     ] : ['*' => Http::response([], 503)]);
 
     $page = Page::factory()->published()->create(['content_blocks' => [
@@ -92,6 +92,9 @@ it('renders a page with Satu Data and JDIH blocks, and stays up when both source
             ->where('blocks.0.data.items', fn ($items) => count($items) === ($sourcesUp ? 1 : 0))
             ->where('blocks.1.type', 'JdihProdukHukum')
             ->where('blocks.1.props.status', 'berlaku')
-            ->where('blocks.1.data.index_url', 'https://jdih.test/dokumen?jenis=peraturan-walikota')
+            // Tautan "lihat semua" disaring dengan nama jenis asli dari feed; saat feed mati namanya tidak diketahui.
+            ->where('blocks.1.data.index_url', $sourcesUp
+                ? 'https://jdih.test/dokumen/index?DokumenSearch%5Bjenis_peraturan%5D=PERATURAN+WALIKOTA'
+                : 'https://jdih.test/dokumen/peraturan')
             ->where('blocks.1.data.items', fn ($items) => count($items) === ($sourcesUp ? 1 : 0)));
 })->with(['sumber hidup' => [true], 'sumber mati' => [false]]);

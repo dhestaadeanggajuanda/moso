@@ -45,7 +45,7 @@ function designation(item: LegalDocumentItem): string {
             <SectionHeader
                 :title="title ?? 'Produk Hukum Terbaru'"
                 :heading-id="headingId"
-                description="Peraturan terbaru dari Jaringan Dokumentasi dan Informasi Hukum (JDIH) DPRD Kota Singkawang."
+                description="Peraturan terbaru dari Jaringan Dokumentasi dan Informasi Hukum (JDIH) Kota Singkawang."
             />
 
             <ul
@@ -75,13 +75,13 @@ function designation(item: LegalDocumentItem): string {
                             <span class="sr-only">Status: </span>Berlaku
                         </Badge>
                         <Badge
-                            v-else-if="document.status === 'dicabut'"
+                            v-else-if="document.status === 'tidak-berlaku'"
                             variant="neutral"
                             type="soft"
                             size="md"
                             rounded="full"
                         >
-                            <span class="sr-only">Status: </span>Dicabut
+                            <span class="sr-only">Status: </span>Tidak berlaku
                         </Badge>
 
                         <p v-if="document.enacted_at" class="sm:ml-auto">

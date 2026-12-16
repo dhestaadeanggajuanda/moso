@@ -221,17 +221,18 @@ function ckanResponse(array $result): array
 }
 
 /**
- * Host API dan situs JDIH palsu; permintaan tak terduga ke luar digagalkan.
+ * Host feed dan situs JDIH palsu; permintaan tak terduga ke luar digagalkan.
  */
 function fakeJdihHost(): void
 {
-    config(['jdih.api_url' => 'https://jdih.test/api/v1', 'jdih.site_url' => 'https://jdih.test']);
+    config(['jdih.feed_url' => 'https://jdih.test/feed/document.json', 'jdih.site_url' => 'https://jdih.test']);
     Http::preventStrayRequests();
     Sleep::fake();
 }
 
 /**
- * Satu dokumen seperti yang dikirim JDIH /dokumen.
+ * Satu objek dokumen seperti di feed JDIH (feed/document.json). Tautan detail memakai slug "perwal"
+ * kecuali diganti lewat $overrides['urlDetailPeraturan'].
  *
  * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
@@ -239,13 +240,18 @@ function fakeJdihHost(): void
 function jdihDocument(int|string $id, string $judul, array $overrides = []): array
 {
     return array_replace([
-        'id' => $id,
-        'tipe' => 'peraturan',
-        'jenis' => 'Peraturan Walikota',
-        'nomor' => '8',
-        'tahun' => 2026,
-        'judul' => $judul,
-        'status' => 'berlaku',
+        'idData' => $id,
+        'tahun_pengundangan' => '2026',
         'tanggal_penetapan' => '2026-10-29',
+        'tanggal_pengundangan' => '2026-10-30',
+        'jenis' => 'PERATURAN WALIKOTA',
+        'noPeraturan' => '8',
+        'judul' => $judul,
+        'singkatanJenis' => 'PERATURAN',
+        'status' => 'Berlaku',
+        'urlDetailPeraturan' => "https://jdih.test/dokumen/{$id}-perwal",
+        'urlDownload' => 'https://jdih.test/common/dokumen/berkas.pdf',
+        'display' => '1',
+        'operasi' => '4',
     ], $overrides);
 }

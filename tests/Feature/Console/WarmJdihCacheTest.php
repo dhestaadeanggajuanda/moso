@@ -2,7 +2,6 @@
 
 use App\Models\Page;
 use App\Services\Jdih\JdihApiService;
-use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -22,25 +21,38 @@ function jdihBlocks(?string $jenis, ?string $status = 'berlaku', int $limit = 5)
     ]];
 }
 
-it('refreshes combinations used by published pages only, once each', function () {
+it('downloads the feed once and refreshes the combinations used by published pages', function () {
     Page::factory()->published()->create(['content_blocks' => jdihBlocks('peraturan-walikota')]);
     Page::factory()->published()->create(['content_blocks' => jdihBlocks('peraturan-walikota')]);
     Page::factory()->published()->create(['content_blocks' => jdihBlocks(null, null, 3)]);
     Page::factory()->create(['content_blocks' => jdihBlocks('keputusan-dprd')]);
-    Http::fake(['jdih.test/*' => Http::response(['data' => [jdihDocument(1, 'Perwal')]])]);
+    Http::fake(['jdih.test/*' => Http::response([jdihDocument(1, 'Perwal')])]);
 
-    $this->artisan('jdih:warm')->assertSuccessful();
+    $this->artisan('jdih:warm')
+        ->expectsOutputToContain('Feed JDIH: 1 dokumen')
+        ->expectsOutputToContain('peraturan-walikota / berlaku (5): 1 dokumen')
+        ->expectsOutputToContain('semua jenis / semua status (3): 1 dokumen')
+        ->doesntExpectOutputToContain('keputusan-dprd')
+        ->assertSuccessful();
 
-    Http::assertSentCount(2);
-    Http::assertSent(fn (Request $request) => ($request['jenis'] ?? null) === 'peraturan-walikota' && $request['status'] === 'berlaku');
-    Http::assertSent(fn (Request $request) => ! isset($request['jenis']) && ! isset($request['status']) && (int) $request['per_page'] === 3);
-    Http::assertNotSent(fn (Request $request) => ($request['jenis'] ?? null) === 'keputusan-dprd');
+    Http::assertSentCount(1);
+});
+
+it('refreshes a block saved with the old "dicabut" status under its current name', function () {
+    Page::factory()->published()->create(['content_blocks' => jdihBlocks(null, 'dicabut')]);
+    Http::fake(['jdih.test/*' => Http::response([jdihDocument(1, 'Sudah tidak berlaku', ['status' => 'Tidak Berlaku'])])]);
+
+    $this->artisan('jdih:warm')->expectsOutputToContain('semua jenis / tidak-berlaku (5): 1 dokumen')->assertSuccessful();
+
+    $sent = count(Http::recorded());
+    expect(app(JdihApiService::class)->latest(null, 'tidak-berlaku', 5))->toHaveCount(1)
+        ->and(count(Http::recorded()))->toBe($sent);
 });
 
 it('keeps the previous cache and fails when JDIH is down', function () {
     Page::factory()->published()->create(['content_blocks' => jdihBlocks('peraturan-walikota')]);
     Http::fake(['jdih.test/*' => Http::sequence()
-        ->push(['data' => [jdihDocument(1, 'Perwal lama')]])
+        ->push([jdihDocument(1, 'Perwal lama')])
         ->whenEmpty(Http::response([], 503)),
     ]);
 

@@ -53,7 +53,7 @@ it('shows the builder with the registered block catalog', function () {
     fakeJdihHost();
     Http::fake([
         'ckan.test/*' => Http::response(ckanResponse([['name' => 'dinas-kesehatan', 'title' => 'Dinas Kesehatan']])),
-        'jdih.test/*' => Http::response(['data' => [['kode' => 'peraturan-walikota', 'nama' => 'Peraturan Walikota']]]),
+        'jdih.test/*' => Http::response([jdihDocument(1, 'Perwal'), jdihDocument(2, 'Perwal dua')]),
     ]);
     $page = Page::factory()->create();
 
@@ -79,7 +79,7 @@ it('shows the builder with the registered block catalog', function () {
             ->where('catalog.18.defaults.kind', 'gambar')
             ->where('embedSites', ['sibale.singkawangkota.go.id'])
             ->where('satudataOrganizations', [['value' => 'dinas-kesehatan', 'label' => 'Dinas Kesehatan']])
-            ->where('jdihJenisOptions', [['value' => 'peraturan-walikota', 'label' => 'Peraturan Walikota']]));
+            ->where('jdihJenisOptions', [['value' => 'peraturan-walikota', 'label' => 'Peraturan Walikota (2)']]));
 });
 
 it('still opens the builder with empty dropdowns when Satu Data and JDIH are down', function () {
@@ -95,6 +95,19 @@ it('still opens the builder with empty dropdowns when Satu Data and JDIH are dow
             ->has('catalog', 19)
             ->where('satudataOrganizations', [])
             ->where('jdihJenisOptions', []));
+});
+
+it('opens a JDIH block saved with the old "dicabut" status as "tidak-berlaku"', function () {
+    fakeJdihHost();
+    Http::fake(['jdih.test/*' => Http::response([], 503)]);
+    $old = block('JdihProdukHukum', ['title' => null, 'limit' => 3, 'jenis' => 'peraturan-walikota', 'status' => 'dicabut']);
+    $page = Page::factory()->create(['content_blocks' => [$old]]);
+
+    $this->actingAs(userWithRole(RoleName::Editor))
+        ->get(route('admin.pages.builder', $page))
+        ->assertInertia(fn (Assert $inertia) => $inertia
+            ->where('blocks.0.props.status', 'tidak-berlaku')
+            ->where('blocks.0.props.jenis', 'peraturan-walikota'));
 });
 
 it('stores SatuDataDatasets and JdihProdukHukum blocks and strips unknown props', function () {

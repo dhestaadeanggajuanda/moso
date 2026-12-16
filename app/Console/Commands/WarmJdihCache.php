@@ -18,14 +18,31 @@ class WarmJdihCache extends Command
      */
     public function handle(JdihApiService $jdih): int
     {
+        $targets = $this->targets();
+
+        if ($targets === []) {
+            return self::SUCCESS;
+        }
+
+        // Feed JDIH satu berkas untuk semua blok: ambil sekali, lalu hitung ulang tiap kombinasi dari feed itu.
+        try {
+            $count = $jdih->refreshFeed();
+            $this->components->info("Feed JDIH: {$count} dokumen");
+        } catch (Throwable $e) {
+            report($e);
+            $this->components->warn('Feed JDIH gagal diambil, cache lama dipertahankan');
+
+            return self::FAILURE;
+        }
+
         $failures = 0;
 
-        foreach ($this->targets() as ['jenis' => $jenis, 'status' => $status, 'limit' => $limit]) {
+        foreach ($targets as ['jenis' => $jenis, 'status' => $status, 'limit' => $limit]) {
             $label = ($jenis ?? 'semua jenis').' / '.($status ?? 'semua status');
 
             try {
-                $count = $jdih->refresh($jenis, $status, $limit);
-                $this->components->info("{$label} ({$limit}): {$count} dokumen");
+                $found = $jdih->refresh($jenis, $status, $limit);
+                $this->components->info("{$label} ({$limit}): {$found} dokumen");
             } catch (Throwable $e) {
                 $failures++;
                 report($e);
@@ -53,7 +70,8 @@ class WarmJdihCache extends Command
 
                 $props = $block['props'];
                 $jenis = is_string($props['jenis'] ?? null) && $props['jenis'] !== '' ? $props['jenis'] : null;
-                $status = is_string($props['status'] ?? null) && $props['status'] !== '' ? $props['status'] : null;
+                // Blok lama menyimpan "dicabut"; kunci cache memakai nilai yang sama dengan yang dibaca halaman.
+                $status = is_string($props['status'] ?? null) && $props['status'] !== '' ? JdihApiService::normalizeStatus($props['status']) : null;
                 $limit = (int) ($props['limit'] ?? 5);
 
                 $targets[($jenis ?? '_all').':'.($status ?? '_all').":{$limit}"] = [

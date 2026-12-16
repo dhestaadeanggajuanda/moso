@@ -53,7 +53,7 @@ class PageBuilderController extends Controller
                 $satuData->organizations(),
             ),
             'jdihJenisOptions' => array_map(
-                fn (array $jenis) => ['value' => $jenis['kode'], 'label' => $jenis['nama']],
+                fn (array $jenis) => ['value' => $jenis['kode'], 'label' => "{$jenis['nama']} ({$jenis['jumlah']})"],
                 $jdih->jenisOptions(),
             ),
             // Situs yang boleh disematkan di blok Sematan Halaman (CSP_FRAME_SRC); kosong = belum ada yang didaftarkan.
