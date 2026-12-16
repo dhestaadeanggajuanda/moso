@@ -4,6 +4,8 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-16
+
 ### Diubah
 
 - **Produk hukum JDIH pindah sumber** dari API `jdih.dprd.singkawangkota.go.id` ke feed `https://jdih.singkawangkota.go.id/feed/document.json`. Feed berupa satu berkas JSON berisi seluruh dokumen (654 objek, sekitar 800 KB atau 60 KB terkompresi, tanpa paginasi, filter, maupun `304`), jadi penyaringan, pengurutan terbaru (tanggal penetapan, lalu pengundangan, lalu tahun, lalu ID), dan pembatasan jumlah kini dilakukan di moso. Feed diambil sekali lalu di-cache (segar 15 menit, boleh basi sampai 6 jam), hasil tiap kombinasi blok di-cache terpisah, dan `jdih:warm` mengambil feed sekali untuk semua blok.
@@ -12,6 +14,11 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 - Status dokumen kini **"Berlaku" dan "Tidak berlaku"** (sesuai feed; nilai tersimpan `tidak-berlaku`). Blok lama yang menyimpan `dicabut` otomatis dibaca sebagai `tidak-berlaku`, dan kode jenis lama seperti `peraturan-walikota` tetap cocok karena kode jenis adalah slug dari nama jenis di feed. Kode jenis lama yang tidak ada di feed baru (mis. `keputusan-dprd`) menampilkan daftar kosong dengan tautan ke JDIH.
 - **"Semua jenis" hanya menampilkan peraturan** (sama dengan `tipe=peraturan` di API lama): feed JDIH mencampur peraturan dengan naskah akademik, rancangan, buku, majalah, dan putusan, yang dilewati kecuali dipilih eksplisit di dropdown jenis (daftar dilewati bisa diatur lewat `JDIH_EXCLUDE_TYPES`). Dropdown jenis kini diambil dari feed, lengkap dengan jumlah dokumen.
 - Tombol "Lihat semua produk hukum" mengarah ke `/dokumen/peraturan` atau, bila blok memilih jenis, ke daftar JDIH yang disaring jenis itu.
+
+### Diperbaiki
+
+- Saat feed JDIH tidak terjangkau, setiap blok Produk Hukum di satu halaman mencoba ulang sendiri-sendiri (tiga percobaan per blok, masing-masing sampai timeout), sehingga halaman menunggu lama. Setelah satu pengambilan gagal, pengambilan berikutnya ditunda semenit; hanya blok pertama yang menunggu, dan cache lama tetap disajikan bila ada.
+- Dropdown jenis peraturan di inspector blok tidak berganti menjadi isian teks saat daftar jenis tidak bisa dimuat bila blok sudah punya jenis tersimpan, sehingga editor tidak bisa mengisi kode jenis lain. Kini isian teks (dengan penjelasan) tampil setiap kali daftar dari sumber kosong.
 
 ## [4.3.0] - 2026-12-15
 
