@@ -4,6 +4,8 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-16
+
 ### Ditambahkan
 
 - **Halaman Survei Kepuasan Masyarakat (`/survei`)** di keempat tema. Sumbernya dipilih Super Admin di **Pengaturan situs → Survei Kepuasan Masyarakat**: formulir **SPBE Survei Digital** yang dibuka di jendela (modal) di atas halaman, atau **tautan survei lain** yang dibuka di tab baru. Formulir SPBE baru dimuat saat tombol "Isi survei sekarang" ditekan, jadi pengunjung yang tidak membukanya tidak memanggil situs luar. Jendela memakai `<dialog>` bawaan peramban (fokus terkunci, Esc dan klik latar menutup, fokus kembali ke tombol, gulir latar dikunci) dan bingkainya bersandbox (`allow-scripts allow-same-origin allow-forms`, tanpa navigasi atas).
