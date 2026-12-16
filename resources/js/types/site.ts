@@ -48,6 +48,8 @@ export type SiteContext = {
         ppid: string;
         /** Dokumen E-SAKIP (/sakip). */
         sakip: string;
+        /** Survei Kepuasan Masyarakat (/survei). */
+        survey: string;
     };
     /** Versi moso yang berjalan, mis. "3.18.1" (tanpa awalan "v"); null bila tidak terbaca. */
     version: string | null;
@@ -133,6 +135,21 @@ export type SakipDocumentItem = {
 export type SakipYearGroup = {
     year: number;
     documents: SakipDocumentItem[];
+};
+
+/**
+ * Isi halaman Survei Kepuasan Masyarakat (App\Support\SurveySettings::forPublic).
+ * `embed`: formulir SPBE dibuka di jendela (modal); `link`: tombol ke situs lain di tab
+ * baru; `closed`: survei belum dibuka atau pengaturannya tidak dapat dipakai.
+ */
+export type SurveyInfo = {
+    mode: 'embed' | 'link' | 'closed';
+    /** Alamat formulir SPBE yang sudah dirakit server; hanya pada mode `embed`. */
+    embed_url: string | null;
+    /** Tautan survei lain (https); hanya pada mode `link`. */
+    link_url: string | null;
+    /** Nama host sumber survei, untuk teks tombol. */
+    host: string | null;
 };
 
 /** Paginator Laravel (LengthAwarePaginator) seperti yang diserialisasi Inertia. */

@@ -4,6 +4,14 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+### Ditambahkan
+
+- **Halaman Survei Kepuasan Masyarakat (`/survei`)** di keempat tema. Sumbernya dipilih Super Admin di **Pengaturan situs → Survei Kepuasan Masyarakat**: formulir **SPBE Survei Digital** yang dibuka di jendela (modal) di atas halaman, atau **tautan survei lain** yang dibuka di tab baru. Formulir SPBE baru dimuat saat tombol "Isi survei sekarang" ditekan, jadi pengunjung yang tidak membukanya tidak memanggil situs luar. Jendela memakai `<dialog>` bawaan peramban (fokus terkunci, Esc dan klik latar menutup, fokus kembali ke tombol, gulir latar dikunci) dan bingkainya bersandbox (`allow-scripts allow-same-origin allow-forms`, tanpa navigasi atas).
+- **Alamat embed SPBE divalidasi ketat dan dirakit ulang:** hanya `https://surveidigital.spbe.go.id/embed/survey/<kode>/embed/view/` (tanpa kredensial, port, atau fragmen); nama layanan pada `jenis_layanan` boleh berspasi dan disimpan ter-encode. Host SPBE harus diizinkan admin server lewat `CSP_FRAME_SRC` (CSP tidak dilonggarkan secara global); tanpa itu pilihan SPBE ditolak saat disimpan dan Pengaturan menampilkan peringatan. Nilai tersimpan diperiksa ulang tiap halaman dibuka, jadi alamat yang tidak lagi lolos (mis. host dicabut dari `CSP_FRAME_SRC`) berubah menjadi keadaan "belum dibuka" alih-alih bingkai kosong.
+- Halaman `/survei` selalu terbuka; bila belum diatur ia menampilkan "Survei belum dibuka" (dengan `noindex`) sehingga tautan di menu tidak berujung 404. `site.links.survey` tersedia untuk tema.
+- Slug `survei` dicadangkan untuk halaman sistem (`ReservedSlugs`). Halaman Page Builder yang sudah memakai slug itu perlu diganti sebelum deploy.
+- Tema wajib menyediakan `Views/SurveyShow.vue` (didaftarkan di `ThemeCompletenessTest`); halaman memakai tampilan cadangan bila tema belum punya.
+
 ## [4.4.0] - 2026-12-16
 
 ### Diubah

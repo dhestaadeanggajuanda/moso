@@ -57,6 +57,7 @@ class SiteContext
                 'services' => route('site.services.index'),
                 'ppid' => route('site.ppid.index'),
                 'sakip' => route('site.sakip.index'),
+                'survey' => route('site.survey.show'),
             ],
             // Versi moso untuk ditampilkan di footer tema; null bila tidak terbaca.
             'version' => AppVersion::current(),

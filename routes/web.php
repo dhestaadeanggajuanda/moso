@@ -8,6 +8,7 @@ use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PublicDocumentController;
 use App\Http\Controllers\Site\SakipController;
 use App\Http\Controllers\Site\ServiceController;
+use App\Http\Controllers\Site\SurveyController;
 use App\Support\ReservedSlugs;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,7 @@ Route::get('layanan', [ServiceController::class, 'index'])->name('site.services.
 Route::get('layanan/{service:slug}', [ServiceController::class, 'show'])->name('site.services.show');
 Route::get('ppid', [PublicDocumentController::class, 'index'])->name('site.ppid.index');
 Route::get('sakip', [SakipController::class, 'index'])->name('site.sakip.index');
+Route::get('survei', [SurveyController::class, 'show'])->name('site.survey.show');
 
 // Unduhan dokumen publik: dialihkan ke URL bertanda tangan berumur pendek.
 Route::middleware('throttle:downloads')->prefix('unduh')->name('documents.')->group(function () {

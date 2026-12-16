@@ -11,7 +11,7 @@ final class ReservedSlugs
     public const LIST = [
         'admin', 'api', 'agenda', 'berita', 'build', 'dashboard', 'email', 'forgot-password',
         'layanan', 'login', 'logout', 'ppid', 'register', 'reset-password', 'sakip', 'settings',
-        'storage', 'two-factor-challenge', 'unduh', 'up', 'user',
+        'storage', 'survei', 'two-factor-challenge', 'unduh', 'up', 'user',
     ];
 
     /**

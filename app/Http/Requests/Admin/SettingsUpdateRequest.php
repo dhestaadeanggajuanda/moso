@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\ArticleWorkflowMode;
 use App\Enums\SiteLogo;
+use App\Enums\SurveyProvider;
 use App\Models\Setting;
 use App\Support\Settings;
 use App\Support\ThemeResolver;
@@ -39,7 +40,7 @@ class SettingsUpdateRequest extends FormRequest
             'settings.*.key' => [
                 'required', 'string', 'max:100', 'regex:/^[a-z0-9_]+(\.[a-z0-9_]+)*$/', 'distinct',
                 // Path logo hanya boleh berasal dari unggahan (SiteLogoController).
-                Rule::notIn([...SiteLogo::settingKeys(), ArticleWorkflowMode::SETTING_KEY, ThemeResolver::SETTING_KEY]),
+                Rule::notIn([...SiteLogo::settingKeys(), ...SurveyProvider::settingKeys(), ArticleWorkflowMode::SETTING_KEY, ThemeResolver::SETTING_KEY]),
             ],
             'settings.*.value' => ['nullable', 'string', 'max:5000'],
             'settings.*.is_encrypted' => ['boolean'],
@@ -79,7 +80,7 @@ class SettingsUpdateRequest extends FormRequest
     {
         return [
             'settings.*.key.regex' => 'Key hanya boleh huruf kecil, angka, garis bawah, dipisah titik (mis. contact.phone).',
-            'settings.*.key.not_in' => 'Logo, alur penerbitan, dan tema diatur di bagiannya masing-masing, bukan sebagai teks.',
+            'settings.*.key.not_in' => 'Logo, alur penerbitan, tema, dan survei diatur di bagiannya masing-masing, bukan sebagai teks.',
         ];
     }
 }

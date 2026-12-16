@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import { Landmark, Lock } from '@lucide/vue';
+import { ref } from 'vue';
 import SettingController from '@/actions/App/Http/Controllers/Admin/SettingController';
 import SiteLogoController from '@/actions/App/Http/Controllers/Admin/SiteLogoController';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
@@ -37,7 +38,13 @@ type ThemeOption = {
     description: string;
 };
 
-defineProps<{
+type SurveyOption = {
+    value: 'none' | 'spbe' | 'link';
+    label: string;
+    description: string;
+};
+
+const props = defineProps<{
     settings: SettingRow[];
     /** Status isian "Nomor WhatsApp" (key contact.phone) yang tersimpan. */
     whatsapp: { configured: boolean; valid: boolean };
@@ -50,7 +57,20 @@ defineProps<{
         active: string;
         options: ThemeOption[];
     };
+    survey: {
+        provider: SurveyOption['value'];
+        options: SurveyOption[];
+        spbe_url: string | null;
+        link_url: string | null;
+        /** Host formulir SPBE dan apakah server sudah mengizinkannya (CSP_FRAME_SRC). */
+        spbe_host: string;
+        spbe_allowed: boolean;
+        /** Alamat halaman survei di situs publik. */
+        public_url: string;
+    };
 }>();
+
+const surveyProvider = ref<SurveyOption['value']>(props.survey.provider);
 
 defineOptions({
     layout: {
@@ -258,6 +278,129 @@ const WHATSAPP_KEY = 'contact.phone';
                     </div>
                 </div>
             </div>
+        </section>
+
+        <section aria-labelledby="pengaturan-survei" class="grid gap-4">
+            <div>
+                <h2 id="pengaturan-survei" class="text-base font-semibold">
+                    Survei Kepuasan Masyarakat
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    Sumber survei untuk halaman
+                    <a
+                        :href="survey.public_url"
+                        class="underline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ survey.public_url
+                        }}<span class="sr-only"> (tab baru)</span></a
+                    >. Agar mudah ditemukan, tambahkan tautan ke halaman ini di
+                    menu situs.
+                </p>
+            </div>
+            <Form
+                v-bind="SettingController.updateSurvey.form()"
+                class="grid gap-4"
+                v-slot="{ errors, processing }"
+            >
+                <fieldset class="grid gap-2">
+                    <legend class="sr-only">Pilih sumber survei</legend>
+                    <label
+                        v-for="option in survey.options"
+                        :key="option.value"
+                        class="flex cursor-pointer gap-3 rounded-md border p-3 has-[:checked]:border-primary has-[:checked]:bg-muted/50"
+                    >
+                        <input
+                            v-model="surveyProvider"
+                            type="radio"
+                            name="provider"
+                            :value="option.value"
+                            class="mt-1 size-4 accent-primary"
+                        />
+                        <span class="grid gap-0.5">
+                            <span class="text-sm font-medium">{{
+                                option.label
+                            }}</span>
+                            <span class="text-sm text-muted-foreground">{{
+                                option.description
+                            }}</span>
+                        </span>
+                    </label>
+                </fieldset>
+                <InputError :message="errors.provider" />
+
+                <!-- v-show, bukan v-if: alamat yang tidak sedang dipilih tetap tersimpan. -->
+                <div
+                    v-show="surveyProvider === 'spbe' || errors.spbe_url"
+                    class="grid gap-1.5"
+                >
+                    <Label for="survey-spbe-url">Alamat embed SPBE</Label>
+                    <Input
+                        id="survey-spbe-url"
+                        name="spbe_url"
+                        type="text"
+                        inputmode="url"
+                        autocomplete="off"
+                        :default-value="survey.spbe_url ?? ''"
+                        placeholder="https://surveidigital.spbe.go.id/embed/survey/…/embed/view/?jenis_layanan=…"
+                        aria-describedby="survey-spbe-url-bantuan"
+                    />
+                    <p
+                        id="survey-spbe-url-bantuan"
+                        class="text-xs text-muted-foreground"
+                    >
+                        Alamat embed dari akun survei Anda di
+                        {{ survey.spbe_host }}. Kode di dalamnya hanya berfungsi
+                        di domain yang didaftarkan di SPBE, jadi domain situs
+                        ini harus sudah terdaftar di sana. Spasi pada nama
+                        layanan diperbolehkan.
+                    </p>
+                    <p
+                        v-if="!survey.spbe_allowed"
+                        role="status"
+                        class="text-xs font-medium text-amber-700 dark:text-amber-400"
+                    >
+                        Server ini belum mengizinkan {{ survey.spbe_host }}.
+                        Minta admin server menambahkan https://{{
+                            survey.spbe_host
+                        }}
+                        di CSP_FRAME_SRC. Sebelum itu, pilihan SPBE tidak dapat
+                        disimpan.
+                    </p>
+                    <InputError :message="errors.spbe_url" />
+                </div>
+
+                <div
+                    v-show="surveyProvider === 'link' || errors.link_url"
+                    class="grid gap-1.5"
+                >
+                    <Label for="survey-link-url">Alamat survei</Label>
+                    <Input
+                        id="survey-link-url"
+                        name="link_url"
+                        type="text"
+                        inputmode="url"
+                        autocomplete="off"
+                        :default-value="survey.link_url ?? ''"
+                        placeholder="https://"
+                        aria-describedby="survey-link-url-bantuan"
+                    />
+                    <p
+                        id="survey-link-url-bantuan"
+                        class="text-xs text-muted-foreground"
+                    >
+                        Alamat survei di situs lain, dibuka di tab baru. Harus
+                        diawali https://.
+                    </p>
+                    <InputError :message="errors.link_url" />
+                </div>
+
+                <div>
+                    <Button type="submit" :disabled="processing"
+                        >Simpan survei</Button
+                    >
+                </div>
+            </Form>
         </section>
 
         <section aria-labelledby="pengaturan-umum" class="grid gap-4">

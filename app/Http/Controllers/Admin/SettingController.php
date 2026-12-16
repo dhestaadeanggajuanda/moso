@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ArticleWorkflowMode;
 use App\Enums\SiteLogo;
+use App\Enums\SurveyProvider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArticleWorkflowSettingRequest;
 use App\Http\Requests\Admin\SettingsUpdateRequest;
 use App\Http\Requests\Admin\SiteThemeSettingRequest;
+use App\Http\Requests\Admin\SurveySettingRequest;
 use App\Models\Setting;
 use App\Support\AuditLog;
 use App\Support\Settings;
 use App\Support\SiteContext;
+use App\Support\SpbeSurveyUrl;
+use App\Support\SurveySettings;
 use App\Support\ThemeResolver;
 use App\Support\WhatsAppNumber;
 use Illuminate\Http\RedirectResponse;
@@ -21,14 +25,14 @@ use Inertia\Response;
 
 class SettingController extends Controller
 {
-    public function index(Settings $settings, SiteContext $site, ThemeResolver $themes): Response
+    public function index(Settings $settings, SiteContext $site, ThemeResolver $themes, SurveySettings $survey): Response
     {
         Gate::authorize('viewAny', Setting::class);
 
         return Inertia::render('admin/settings/Index', [
             'settings' => Setting::query()
                 // Logo, alur artikel, dan tema diatur lewat bagiannya sendiri, bukan kolom teks.
-                ->whereNotIn('key', [...SiteLogo::settingKeys(), ArticleWorkflowMode::SETTING_KEY, ThemeResolver::SETTING_KEY])
+                ->whereNotIn('key', [...SiteLogo::settingKeys(), ...SurveyProvider::settingKeys(), ArticleWorkflowMode::SETTING_KEY, ThemeResolver::SETTING_KEY])
                 ->orderBy('key')
                 ->get()
                 ->map(fn (Setting $setting) => [
@@ -57,6 +61,16 @@ class SettingController extends Controller
                 'active' => $themes->resolve(),
                 'options' => $themes->options(),
             ],
+            'survey' => [
+                'provider' => $survey->provider()->value ?? SurveyProvider::NONE,
+                'options' => SurveyProvider::options(),
+                'spbe_url' => $survey->spbeUrl(),
+                'link_url' => $survey->linkUrl(),
+                // Host SPBE yang belum diizinkan admin server tidak bisa dimuat peramban.
+                'spbe_host' => SpbeSurveyUrl::HOST,
+                'spbe_allowed' => $survey->spbeAllowed(),
+                'public_url' => route('site.survey.show'),
+            ],
         ]);
     }
 
@@ -71,6 +85,26 @@ class SettingController extends Controller
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Tema situs diubah ke {$theme}."]);
+
+        return to_route('admin.settings.index');
+    }
+
+    public function updateSurvey(SurveySettingRequest $request, Settings $settings): RedirectResponse
+    {
+        $provider = (string) $request->validated('provider');
+        $link = trim((string) $request->validated('link_url'));
+
+        $settings->put(SurveyProvider::PROVIDER_KEY, $provider === SurveyProvider::NONE ? null : $provider);
+        $settings->put(SurveyProvider::SPBE_URL_KEY, $request->canonicalSpbeUrl());
+        $settings->put(SurveyProvider::LINK_URL_KEY, $link === '' ? null : $link);
+
+        // Alamat embed memuat kode survei: yang dicatat hanya penyedia yang dipilih.
+        AuditLog::record('settings.survey_changed', [
+            'user_id' => $request->user()?->id,
+            'provider' => $provider,
+        ]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pengaturan survei disimpan.']);
 
         return to_route('admin.settings.index');
     }
