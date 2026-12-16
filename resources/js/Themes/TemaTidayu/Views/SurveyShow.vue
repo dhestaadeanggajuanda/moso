@@ -8,6 +8,7 @@
 -->
 <script setup lang="ts">
 import {
+    ArrowRight,
     ClipboardCheck,
     ExternalLink,
     ListChecks,
@@ -146,6 +147,16 @@ const steps = [
                             </a>
                         </p>
                     </template>
+
+                    <p v-if="survey.results_url" class="mt-6">
+                        <a
+                            :href="survey.results_url"
+                            class="text-brand-700 hover:text-brand-900 inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline"
+                        >
+                            Lihat hasil survei
+                            <ArrowRight class="size-4" aria-hidden="true" />
+                        </a>
+                    </p>
                 </div>
             </div>
         </section>

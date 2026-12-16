@@ -50,6 +50,8 @@ export type SiteContext = {
         sakip: string;
         /** Survei Kepuasan Masyarakat (/survei). */
         survey: string;
+        /** Hasil Survei Kepuasan Masyarakat (/survei/hasil). */
+        survey_results: string;
     };
     /** Versi moso yang berjalan, mis. "3.18.1" (tanpa awalan "v"); null bila tidak terbaca. */
     version: string | null;
@@ -150,6 +152,30 @@ export type SurveyInfo = {
     link_url: string | null;
     /** Nama host sumber survei, untuk teks tombol. */
     host: string | null;
+    /** Tautan ke hasil survei; null bila belum ada hasil yang terbit. */
+    results_url: string | null;
+};
+
+/** Hasil survei terbit (App\Models\SurveyResult::toPublicSummary). Tanpa path storage. */
+export type SurveyResultItem = {
+    id: number;
+    title: string;
+    year: number;
+    period: { value: string; label: string };
+    /** Tanggal terbit, YYYY-MM-DD. */
+    published_on: string | null;
+    /** Nilai IKM (0 sampai 100); null bila belum diisi. */
+    ikm: number | null;
+    /** Mutu pelayanan A sampai D, dihitung server dari IKM. */
+    quality: { letter: string; label: string } | null;
+    highlights: string[];
+    image: { url: string; alt: string } | null;
+    pdf: { download_url: string; size: number } | null;
+};
+
+export type SurveyResultGroup = {
+    year: number;
+    results: SurveyResultItem[];
 };
 
 /** Paginator Laravel (LengthAwarePaginator) seperti yang diserialisasi Inertia. */

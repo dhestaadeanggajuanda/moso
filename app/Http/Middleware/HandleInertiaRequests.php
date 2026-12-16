@@ -12,6 +12,7 @@ use App\Models\Page;
 use App\Models\PublicDocument;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Models\SurveyResult;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -77,6 +78,7 @@ class HandleInertiaRequests extends Middleware
                     'ppid' => $user->can('viewAny', PublicDocument::class),
                     'services' => $user->can('viewAny', Service::class),
                     'sakip' => $user->can('viewAny', ESakip::class),
+                    'surveyResults' => $user->can('viewAny', SurveyResult::class),
                     'menus' => $user->can('viewAny', Menu::class),
                     'settings' => $user->can('viewAny', Setting::class),
                     'users' => $user->can('viewAny', User::class),

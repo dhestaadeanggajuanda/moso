@@ -28,3 +28,13 @@ it('reserves publishing for approvers and reviewing for editors', function () {
         ->and(Role::findByName(RoleName::Editor->value)->hasPermissionTo(PermissionName::ArticlesReview->value))->toBeTrue()
         ->and(Role::findByName(RoleName::Kontributor->value)->hasPermissionTo(PermissionName::ArticlesUpdateAny->value))->toBeFalse();
 });
+
+it('lets editors and approvers manage survey results but not penulis or kontributor', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    $permission = PermissionName::SurveyResultsManage->value;
+
+    expect(Role::findByName(RoleName::Editor->value)->hasPermissionTo($permission))->toBeTrue()
+        ->and(Role::findByName(RoleName::Approver->value)->hasPermissionTo($permission))->toBeTrue()
+        ->and(Role::findByName(RoleName::Penulis->value)->hasPermissionTo($permission))->toBeFalse()
+        ->and(Role::findByName(RoleName::Kontributor->value)->hasPermissionTo($permission))->toBeFalse();
+});

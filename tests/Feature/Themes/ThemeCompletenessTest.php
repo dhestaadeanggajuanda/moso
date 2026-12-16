@@ -42,6 +42,7 @@ it('provides the layout, views, and stylesheet', function (string $theme) {
         'Views/PpidIndex.vue',
         'Views/SakipIndex.vue',
         'Views/SurveyShow.vue',
+        'Views/SurveyResults.vue',
         'Views/ErrorPage.vue',
     ] as $file) {
         expect(is_file(themesRoot()."/{$theme}/{$file}"))

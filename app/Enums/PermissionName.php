@@ -29,6 +29,8 @@ enum PermissionName: string
     case PpidManage = 'ppid.manage';
     case ServicesManage = 'services.manage';
     case SakipManage = 'sakip.manage';
+    /** Mengelola hasil Survei Kepuasan Masyarakat (IKM, infografis, laporan PDF). */
+    case SurveyResultsManage = 'survey_results.manage';
     case MenusManage = 'menus.manage';
 
     case SettingsManage = 'settings.manage';
@@ -54,6 +56,7 @@ enum PermissionName: string
             self::PpidManage,
             self::ServicesManage,
             self::SakipManage,
+            self::SurveyResultsManage,
         ];
 
         return [

@@ -1,6 +1,6 @@
 # Object Storage S3 (RustFS / Garage)
 
-Semua unggahan (gambar berita, dokumen PPID, laporan SAKIP) disimpan di object storage S3 self-hosted. Aplikasi hanya mengenal dua disk:
+Semua unggahan (gambar berita, dokumen PPID, laporan SAKIP, laporan hasil survei) disimpan di object storage S3 self-hosted. Aplikasi hanya mengenal dua disk:
 
 | Disk                                 | Bucket (`.env`)                       | Akses                                                                                                |
 | ------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -92,7 +92,7 @@ Website dinas Pemkot Singkawang memakai satu server RustFS bersama. Setiap dinas
 
 - Gunakan kredensial khusus aplikasi dengan izin minimal (hanya kedua bucket), bukan kredensial admin atau root.
 - Pasang TLS di depan endpoint S3 dan website, lalu ubah `AWS_ENDPOINT` dan `AWS_URL` ke `https://`.
-- **Endpoint S3 harus menerima GET/HEAD dari publik.** Gambar disajikan langsung dari `AWS_URL`, dan `App\Http\Controllers\Site\DocumentDownloadController` mengarahkan pengunduh dokumen PPID dan SAKIP ke presigned URL di `AWS_ENDPOINT`. Keduanya dibuka browser pengunjung, jadi membatasi seluruh port S3 ke server aplikasi membuat unduhan dokumen gagal.
+- **Endpoint S3 harus menerima GET/HEAD dari publik.** Gambar disajikan langsung dari `AWS_URL`, dan `App\Http\Controllers\Site\DocumentDownloadController` mengarahkan pengunduh dokumen PPID, SAKIP, dan laporan hasil survei ke presigned URL di `AWS_ENDPOINT`. Keduanya dibuka browser pengunjung, jadi membatasi seluruh port S3 ke server aplikasi membuat unduhan dokumen gagal.
 - Aktifkan backup atau replikasi bucket sesuai kebijakan retensi arsip dinas.
 
 Aturan di reverse proxy depan S3 API (RustFS 9000, Garage 3900):

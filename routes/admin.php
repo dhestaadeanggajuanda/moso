@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\SakipController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SiteLogoController;
+use App\Http\Controllers\Admin\SurveyResultController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\EnsureTwoFactorForPrivilegedRoles;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,11 @@ Route::middleware(['auth', 'verified', EnsureTwoFactorForPrivilegedRoles::class]
         Route::resource('services', ServiceController::class)->except('show');
         Route::resource('sakip', SakipController::class)->except('show');
         Route::get('sakip/{sakip}/file', [SakipController::class, 'file'])->name('sakip.file');
+        Route::resource('hasil-survei', SurveyResultController::class)
+            ->names('survey-results')
+            ->parameters(['hasil-survei' => 'surveyResult'])
+            ->except('show');
+        Route::get('hasil-survei/{surveyResult}/file', [SurveyResultController::class, 'file'])->name('survey-results.file');
         Route::resource('menus', MenuController::class)->except('show');
 
         // Manajemen akun pegawai (Super Admin). Akun dinonaktifkan, tidak dihapus.

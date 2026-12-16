@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\SurveyResult;
 use App\Support\SiteContext;
 use App\Support\SurveySettings;
 use App\Support\ThemeResolver;
@@ -29,7 +30,11 @@ class SurveyController extends Controller
         $theme = $this->themes->resolve();
 
         return Inertia::render('site/Survey', [
-            'survey' => $this->survey->forPublic(),
+            'survey' => [
+                ...$this->survey->forPublic(),
+                // Tautan ke hasil survei hanya bila sudah ada yang terbit.
+                'results_url' => SurveyResult::query()->published()->exists() ? route('site.survey.results') : null,
+            ],
             'theme' => $theme,
             'site' => $this->site->toArray($request),
         ])->withViewData(['theme' => $theme]);

@@ -12,6 +12,7 @@ import {
     ListTree,
     Newspaper,
     Settings2,
+    SmilePlus,
     Sparkles,
     Tags,
     UsersRound,
@@ -28,6 +29,7 @@ import PublicDocumentController from '@/actions/App/Http/Controllers/Admin/Publi
 import SakipController from '@/actions/App/Http/Controllers/Admin/SakipController';
 import ServiceController from '@/actions/App/Http/Controllers/Admin/ServiceController';
 import SettingController from '@/actions/App/Http/Controllers/Admin/SettingController';
+import SurveyResultController from '@/actions/App/Http/Controllers/Admin/SurveyResultController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -103,6 +105,14 @@ const mainNavItems = computed<NavItem[]>(() => {
                 title: 'E-SAKIP',
                 href: SakipController.index(),
                 icon: ChartColumn,
+            },
+        ],
+        [
+            can.surveyResults,
+            {
+                title: 'Hasil survei',
+                href: SurveyResultController.index(),
+                icon: SmilePlus,
             },
         ],
         [

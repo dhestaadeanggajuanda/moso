@@ -7,6 +7,7 @@ use App\Models\BlockFile;
 use App\Models\ESakip;
 use App\Models\Page;
 use App\Models\PublicDocument;
+use App\Models\SurveyResult;
 use App\Services\Storage\SecureDocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,18 @@ class DocumentDownloadController extends Controller
 
         return redirect()->away(
             $documents->temporaryUrl($sakip->file_path_s3, "sakip-{$sakip->year}-{$sakip->document_type->value}.pdf"),
+        );
+    }
+
+    /**
+     * Laporan hasil Survei Kepuasan Masyarakat: hanya yang terbit dan memiliki berkas.
+     */
+    public function surveyResult(SurveyResult $surveyResult, SecureDocumentService $documents): RedirectResponse
+    {
+        abort_unless($surveyResult->is_published && $surveyResult->file_path_s3 !== null, 404);
+
+        return redirect()->away(
+            $documents->temporaryUrl($surveyResult->file_path_s3, "hasil-survei-{$surveyResult->year}-{$surveyResult->period->value}.pdf"),
         );
     }
 

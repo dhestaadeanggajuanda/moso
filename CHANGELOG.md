@@ -4,6 +4,16 @@ Semua perubahan penting proyek ini dicatat di sini. Format mengikuti [Keep a Cha
 
 ## [Unreleased]
 
+### Ditambahkan
+
+- **Halaman Hasil Survei Kepuasan Masyarakat (`/survei/hasil`)** di keempat tema: nilai **IKM** (format `83,45`), **mutu pelayanan** (huruf A–D beserta keterangannya), ringkasan temuan sebagai daftar poin, **infografis** bergambar, dan tombol **unduh laporan lengkap (PDF)**, dikelompokkan per tahun (terbaru dulu; dalam satu tahun: tahunan, semester, lalu triwulan) dengan penyaring tahun (`?tahun=`; halaman terfilter ber-`noindex`). Hanya hasil yang diterbitkan yang tampil. Halaman `/survei` menampilkan tautan "Lihat hasil survei" bila sudah ada hasil terbit; `site.links.survey_results` tersedia untuk tema.
+- **Pengelolaan di admin: menu "Hasil survei"** (daftar dengan filter tahun, tambah/ubah/hapus, pratinjau PDF termasuk untuk hasil yang belum terbit). Isian: tahun, periode (tahunan, semester I/II, triwulan I–IV), judul, tanggal terbit, nilai IKM, ringkasan (satu butir per baris, maks. 8 butir × 300 karakter), infografis dipilih dari **Pustaka Media** (teks alternatif wajib bila ada gambar), dan PDF. Hasil baru bisa disimpan sebagai draf; untuk diterbitkan minimal ada satu dari IKM, ringkasan, infografis, atau PDF.
+- **Mutu dihitung dari nilai IKM, bukan diketik:** A (Sangat Baik) 88,31–100,00; B (Baik) 76,61–88,30; C (Kurang Baik) 65,00–76,60; D (Tidak Baik) di bawah 65,00, sesuai Tabel II Permenpan RB No. 14 Tahun 2017 (Berita Negara 708/2017), sehingga angka dan huruf tidak bisa saling bertentangan.
+- **Permission baru `survey_results.manage`** (Super Admin, Approver, dan Editor). **Jalankan `RolesAndPermissionsSeeder` setelah migrasi** agar Approver dan Editor yang sudah ada mendapatkannya; Super Admin tidak perlu.
+- **Laporan PDF disimpan privat** (disk `s3_private`, seperti E-SAKIP) dan diunduh lewat route aplikasi `unduh/hasil-survei/{id}` yang mengalihkan ke URL sementara; hanya untuk hasil yang terbit dan berpdf (selain itu 404). Infografis memakai berkas dari Pustaka Media (bucket publik) dan tidak ikut terhapus saat hasil survei dihapus.
+- Tema wajib menyediakan `Views/SurveyResults.vue` (didaftarkan di `ThemeCompletenessTest`); halaman memakai tampilan cadangan bila tema belum punya.
+- Migrasi baru `create_survey_results_table`: jalankan `php artisan migrate --force`.
+
 ## [4.5.0] - 2026-12-16
 
 ### Ditambahkan

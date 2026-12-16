@@ -141,3 +141,13 @@ export function formatFileSize(bytes: number | null | undefined): string {
 
     return `${number(bytes / (1024 * 1024), 1)} MB`;
 }
+
+/** "83,45": nilai IKM dengan dua desimal berkoma (gaya Indonesia). */
+export function formatIkm(value: number | null | undefined): string {
+    return typeof value === 'number'
+        ? new Intl.NumberFormat(LOCALE, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+          }).format(value)
+        : '';
+}

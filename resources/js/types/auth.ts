@@ -22,6 +22,7 @@ export type AdminAbilities = {
     ppid: boolean;
     services: boolean;
     sakip: boolean;
+    surveyResults: boolean;
     menus: boolean;
     settings: boolean;
     /** Manajemen akun pegawai: hanya Super Admin. */
